@@ -1,0 +1,181 @@
+@use './variables' as *;
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+
+    @media (prefers-reduced-motion: reduce) {
+        scroll-behavior: auto;
+    }
+}
+
+body {
+    font-family: $font-body;
+    font-size: 15px;
+    line-height: 1.5;
+    color: $color-ink;
+    background: $color-bg-app;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2 {
+    font-family: $font-heading;
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+}
+
+h3,
+h4 {
+    font-family: $font-body;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+    touch-action: manipulation;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+:focus-visible {
+    outline: 2px solid $color-ink;
+    outline-offset: 3px;
+}
+
+.press-feedback {
+    scale: var(--press-scale, 1);
+    transform-origin: center;
+    will-change: scale;
+}
+
+button,
+a.btn,
+.btn {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled):active,
+a.btn:active,
+.btn:active {
+    filter: brightness(0.95);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid $color-line;
+    background: $color-bg-surface;
+    border-radius: $radius-sm;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    min-height: 40px;
+    transition:
+        background $transition-base,
+        border-color $transition-base;
+
+    &:hover:not(:disabled) {
+        background: $color-bg-muted;
+    }
+
+    &--primary {
+        background: $color-accent;
+        border-color: $color-accent;
+        color: #fff;
+
+        &:hover:not(:disabled) {
+            background: $color-accent-dark;
+            border-color: $color-accent-dark;
+        }
+    }
+
+    &--block {
+        width: 100%;
+    }
+
+    &--sm {
+        min-height: 32px;
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+}
+
+input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: #dedee2;
+    accent-color: $color-accent;
+    cursor: pointer;
+
+    &::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: $color-accent;
+        border: 3px solid #fff;
+        box-shadow: 0 0 0 1px $color-accent;
+    }
+
+    &::-moz-range-thumb {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: $color-accent;
+        border: 3px solid #fff;
+        box-shadow: 0 0 0 1px $color-accent;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .press-feedback {
+        scale: 1 !important;
+        will-change: auto;
+    }
+}

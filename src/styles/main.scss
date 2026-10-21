@@ -1,0 +1,25 @@
+@use './fonts';
+@use './variables' as *;
+@use './base';
+
+:root {
+    --color-accent: #{$color-accent};
+    --color-accent-dark: #{$color-accent-dark};
+    --color-accent-soft: #{$color-accent-soft};
+    --color-ink: #{$color-ink};
+    --color-ink-soft: #{$color-ink-soft};
+    --color-muted: #{$color-muted};
+    --color-bg-page: #{$color-bg-page};
+    --color-bg-app: #{$color-bg-app};
+    --color-bg-surface: #{$color-bg-surface};
+    --color-bg-muted: #{$color-bg-muted};
+    --color-line: #{$color-line};
+    --color-positive: #{$color-positive};
+    --color-negative: #{$color-negative};
+    --color-warn: #{$color-warn};
+    --radius-sm: #{$radius-sm};
+    --radius-md: #{$radius-md};
+    --radius-lg: #{$radius-lg};
+    --container-max: #{$container-max};
+    --container-max-assistant: #{$container-max-assistant};
+}

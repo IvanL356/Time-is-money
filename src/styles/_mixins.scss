@@ -1,0 +1,57 @@
+@forward './variables';
+@use './variables' as *;
+
+@mixin media-xl {
+  @media (max-width: $bp-xl) {
+    @content;
+  }
+}
+@mixin media-lg {
+  @media (max-width: $bp-lg) {
+    @content;
+  }
+}
+@mixin media-md {
+  @media (max-width: $bp-md) {
+    @content;
+  }
+}
+@mixin media-sm {
+  @media (max-width: $bp-sm) {
+    @content;
+  }
+}
+@mixin media-xs {
+  @media (max-width: $bp-xs) {
+    @content;
+  }
+}
+
+@mixin container($max: $container-max) {
+  width: 100%;
+  max-width: $max;
+  margin: 0 auto;
+  padding: 0 32px;
+
+  @include media-sm {
+    padding: 0 20px;
+  }
+}
+
+@mixin card {
+  background: $color-bg-surface;
+  border: 1px solid $color-line;
+  border-radius: $radius-lg;
+  padding: 24px;
+
+  @include media-sm {
+    padding: 20px;
+  }
+}
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid $color-accent;
+    outline-offset: 3px;
+  }
+}

@@ -8,7 +8,6 @@
 ## 📋 Содержание
 
 - [Окружения](#environments)
-- [Топология](#topology)
 - [Требования](#requirements)
 - [Локальная разработка](#local)
 - [Production](#production)
@@ -30,52 +29,6 @@
 | **preview** | PR-превью | `*.vercel.app` (динамический) | PR | Vercel env |
 | **staging** | Тестирование перед прод | `staging.<domain>` | `develop` | Vercel/Netlify env |
 | **prod** | Боевой | `<domain>` | `main` | Vercel/Netlify env или `.env.production` |
-
-<a id="topology"></a>
-## Топология
-
-```mermaid
-flowchart TB
-    User([👤 Пользователь])
-    DNS["DNS<br/>(A/CNAME)"]
-
-    subgraph Edge["🌐 CDN / Edge"]
-        Vercel["Vercel<br/>или Netlify<br/>или Cloudflare"]
-    end
-
-    subgraph Frontend["📦 Frontend"]
-        SPA["Vue 3 SPA<br/>(dist/, статика)"]
-    end
-
-    subgraph Backend["🖥️ Backend (Python)"]
-        API["FastAPI<br/>/assistant/*"]
-        ML["ML-модель<br/>(scikit-learn)"]
-        LLM["LLM endpoint<br/>(опционально)"]
-    end
-
-    subgraph Data["💾 Данные"]
-        DB[(PostgreSQL)]
-    end
-
-    User -->|HTTPS| DNS
-    DNS --> Vercel
-    Vercel --> SPA
-    SPA -->|proxy /assistant/*| API
-    API --> ML
-    API -.->|опционально| LLM
-    API --> DB
-
-    style Edge fill:#5e35b1,color:#fff
-    style Frontend fill:#1e6091,color:#fff
-    style Backend fill:#2d6a4f,color:#fff
-    style Data fill:#8b5a00,color:#fff
-```
-
-**Ключевые моменты:**
-
-- Frontend - **чистая статика** (HTML/JS/CSS). Никакого Node.js-рантайма в проде.
-- CDN кэширует ассеты (`*.js`, `*.css`, `*.woff2`) на 1 год (хэши в именах = безопасно).
-- `index.html` - **никогда** не кэшируется (там пути к JS-чанкам с хэшем).
 
 <a id="requirements"></a>
 ## Требования
@@ -358,8 +311,6 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-
-        # Долгие ответы ассистента
         proxy_read_timeout 200s;
         proxy_send_timeout 200s;
     }

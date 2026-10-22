@@ -48,7 +48,7 @@ const valueClass = computed(() => `kpi__value--${props.tone}`)
 
 .kpi__label {
     font-size: 12px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
     min-height: 18px;
 }
 
@@ -62,15 +62,15 @@ const valueClass = computed(() => `kpi__value--${props.tone}`)
     white-space: nowrap;
 
     &--positive {
-        color: $color-positive;
+        color: var(--color-positive);
     }
 
     &--negative {
-        color: $color-negative;
+        color: var(--color-negative);
     }
 
     &--warn {
-        color: $color-warn;
+        color: var(--color-warn);
     }
 
     @include media-sm {
@@ -80,7 +80,7 @@ const valueClass = computed(() => `kpi__value--${props.tone}`)
 
 .kpi__note {
     font-size: 11px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
     margin-top: 8px;
 }
 </style>

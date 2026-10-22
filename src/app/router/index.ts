@@ -1,6 +1,10 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import DefaultLayout from '@/app/layouts/DefaultLayout.vue'
 
+const DashboardView = () => import('@/pages/cabinet/views/DashboardView.vue')
+const ProductsView = () => import('@/pages/cabinet/views/ProductsView.vue')
+const NotFoundPage = () => import('@/pages/not-found/NotFoundPage.vue')
+
 const routes: RouteRecordRaw[] = [
     {
         path: '/',
@@ -9,32 +13,26 @@ const routes: RouteRecordRaw[] = [
             { path: '', redirect: { name: 'cabinet.dashboard' } },
             {
                 path: 'cabinet',
-                component: () => import('@/pages/cabinet/CabinetPage.vue'),
                 children: [
                     { path: '', redirect: { name: 'cabinet.dashboard' } },
                     {
                         path: 'dashboard',
                         name: 'cabinet.dashboard',
-                        component: () => import('@/pages/cabinet/views/DashboardView.vue'),
+                        component: DashboardView,
                     },
                     {
                         path: 'products',
                         name: 'cabinet.products',
-                        component: () => import('@/pages/cabinet/views/ProductsView.vue'),
+                        component: ProductsView,
                     },
                 ],
-            },
-            {
-                path: 'assistant',
-                name: 'assistant',
-                component: () => import('@/pages/assistant/AssistantPage.vue'),
             },
         ],
     },
     {
         path: '/:pathMatch(.*)*',
         name: 'not-found',
-        component: () => import('@/pages/not-found/NotFoundPage.vue'),
+        component: NotFoundPage,
     },
 ]
 
@@ -47,3 +45,20 @@ export const router = createRouter({
         return { top: 0 }
     },
 })
+
+export function prefetchRoutes(): void {
+    const loaders = [DashboardView, ProductsView]
+
+    const idle =
+        typeof window !== 'undefined' && 'requestIdleCallback' in window
+            ? window.requestIdleCallback
+            : (cb: () => void) => window.setTimeout(cb, 200)
+
+    idle(() => {
+        loaders.forEach((loader) => {
+            loader().catch(() => {
+                /**/
+            })
+        })
+    })
+}

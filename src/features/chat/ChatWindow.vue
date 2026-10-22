@@ -296,9 +296,9 @@ defineExpose({
 .chat {
     display: flex;
     flex-direction: column;
-    background: $color-bg-surface;
-    border: 1px solid $color-line;
-    border-radius: $radius-lg;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
     overflow: hidden;
     max-height: min(720px, calc(100vh - 120px));
     min-height: 500px;
@@ -318,9 +318,9 @@ defineExpose({
     align-items: center;
     gap: 12px;
     padding: 18px 18px 14px;
-    border-bottom: 1px solid $color-line;
+    border-bottom: 1px solid var(--color-line);
     flex-shrink: 0;
-    background: $color-bg-surface;
+    background: var(--color-bg-surface);
 }
 
 .chat__avatar {
@@ -328,7 +328,7 @@ defineExpose({
     height: 36px;
     flex: 0 0 36px;
     border-radius: 11px;
-    background: $color-accent;
+    background: var(--color-accent);
     color: #fff;
     display: grid;
     place-items: center;
@@ -349,7 +349,7 @@ defineExpose({
     small {
         display: block;
         margin-top: 2px;
-        color: $color-ink-soft;
+        color: var(--color-ink-soft);
         font-size: 11px;
 
         &::before {
@@ -359,23 +359,23 @@ defineExpose({
             height: 5px;
             margin-right: 5px;
             border-radius: 50%;
-            background: $color-positive;
+            background: var(--color-positive);
             vertical-align: 1px;
         }
     }
 }
 
 .chat[aria-busy='true'] .chat__heading small::before {
-    background: $color-warn;
+    background: var(--color-warn);
 }
 
 .chat__context {
     margin: 0 18px;
     padding: 10px 0;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
     font-size: 11.5px;
     line-height: 1.5;
-    border-bottom: 1px solid $color-line;
+    border-bottom: 1px solid var(--color-line);
     flex-shrink: 0;
 }
 
@@ -412,13 +412,13 @@ defineExpose({
 }
 
 .msg--bot {
-    background: $color-bg-muted;
+    background: var(--color-bg-muted);
     align-self: flex-start;
     border-bottom-left-radius: 4px;
 }
 
 .msg--user {
-    background: $color-accent-soft;
+    background: var(--color-accent-soft);
     align-self: flex-end;
     border-bottom-right-radius: 4px;
 }
@@ -427,13 +427,13 @@ defineExpose({
     display: flex;
     align-items: center;
     gap: 12px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
 }
 
 .msg--error {
-    border: 1px solid #efcfca;
-    background: #fff7f5;
-    color: $color-negative;
+    border: 1px solid var(--color-negative-soft);
+    background: var(--color-negative-soft);
+    color: var(--color-negative);
 }
 
 .msg__pending-label {
@@ -448,7 +448,7 @@ defineExpose({
         width: 5px;
         height: 5px;
         border-radius: 50%;
-        background: $color-ink-soft;
+        background: var(--color-ink-soft);
         animation: chat-typing 1s infinite;
 
         &:nth-child(2) {
@@ -474,7 +474,7 @@ defineExpose({
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: $color-ink;
+    background: var(--color-ink);
     color: #fff;
     display: grid;
     place-items: center;
@@ -482,12 +482,12 @@ defineExpose({
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
     cursor: pointer;
     transition:
-        background $transition-base,
-        transform $transition-base;
+        background var(--transition-base),
+        transform var(--transition-base);
     z-index: 4;
 
     &:hover {
-        background: #000;
+        background: var(--color-ink);
         transform: translateY(-1px);
     }
 
@@ -504,7 +504,7 @@ defineExpose({
     height: 18px;
     padding: 0 5px;
     border-radius: 9px;
-    background: $color-accent;
+    background: var(--color-accent);
     color: #fff;
     font-size: 10px;
     font-weight: 700;
@@ -533,36 +533,36 @@ defineExpose({
     align-self: flex-start;
     margin: 10px 18px 0;
     padding: 7px 12px;
-    border: 1px solid $color-line;
+    border: 1px solid var(--color-line);
     border-radius: 999px;
-    background: $color-bg-surface;
-    color: $color-ink-soft;
+    background: var(--color-bg-surface);
+    color: var(--color-ink-soft);
     font-size: 11.5px;
     font-weight: 500;
     cursor: pointer;
     flex-shrink: 0;
     transition:
-        color $transition-base,
-        border-color $transition-base,
-        background $transition-base;
+        color var(--transition-base),
+        border-color var(--transition-base),
+        background var(--transition-base);
 
     i {
         font-size: 11px;
     }
 
     &:hover {
-        color: $color-ink;
-        border-color: #aeb1b6;
+        color: var(--color-ink);
+        border-color: var(--color-line);
     }
 
     &--active {
-        background: $color-ink;
-        border-color: $color-ink;
+        background: var(--color-ink);
+        border-color: var(--color-ink);
         color: #fff;
 
         &:hover {
             color: #fff;
-            border-color: $color-ink;
+            border-color: var(--color-ink);
         }
     }
 }
@@ -572,7 +572,7 @@ defineExpose({
     height: 18px;
     padding: 0 5px;
     border-radius: 9px;
-    background: $color-accent;
+    background: var(--color-accent);
     color: #fff;
     font-size: 10px;
     font-weight: 700;
@@ -591,20 +591,20 @@ defineExpose({
 
 .chat__chip {
     padding: 8px 10px;
-    border: 1px solid $color-line;
-    border-radius: $radius-sm;
-    background: $color-bg-surface;
-    color: $color-ink-soft;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-surface);
+    color: var(--color-ink-soft);
     font-size: 11px;
     text-align: left;
     cursor: pointer;
     transition:
-        color $transition-base,
-        border-color $transition-base;
+        color var(--transition-base),
+        border-color var(--transition-base);
 
     &:hover:not(:disabled) {
-        color: $color-ink;
-        border-color: #aeb1b6;
+        color: var(--color-ink);
+        border-color: var(--color-line);
     }
 
     &:disabled {
@@ -623,9 +623,9 @@ defineExpose({
     display: flex;
     gap: 8px;
     padding: 14px 18px 18px;
-    border-top: 1px solid $color-line;
+    border-top: 1px solid var(--color-line);
     flex-shrink: 0;
-    background: $color-bg-surface;
+    background: var(--color-bg-surface);
 }
 
 .chat__composer input {
@@ -633,28 +633,28 @@ defineExpose({
     min-width: 0;
     min-height: 44px;
     padding: 11px 12px;
-    background: $color-bg-muted;
-    border: 1px solid $color-line;
-    border-radius: $radius-md;
+    background: var(--color-bg-muted);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
     font-size: 13px;
-    transition: border-color $transition-base;
+    transition: border-color var(--transition-base);
 
     &:focus {
         outline: none;
-        border-color: $color-accent;
+        border-color: var(--color-accent);
     }
 }
 
 .chat__composer button {
     width: 44px;
     flex-shrink: 0;
-    border-radius: $radius-md;
-    background: $color-accent;
+    border-radius: var(--radius-md);
+    background: var(--color-accent);
     color: #fff;
-    transition: background $transition-base;
+    transition: background var(--transition-base);
 
     &:hover:not(:disabled) {
-        background: $color-accent-dark;
+        background: var(--color-accent-dark);
     }
 
     &:disabled {
@@ -668,9 +668,9 @@ defineExpose({
     gap: 8px;
     margin: 0 18px;
     padding: 10px 12px;
-    border-radius: $radius-sm;
-    background: #fff8ec;
-    color: $color-warn;
+    border-radius: var(--radius-sm);
+    background: var(--color-warn-soft);
+    color: var(--color-warn);
     font-size: 12px;
 
     i {
@@ -689,7 +689,7 @@ defineExpose({
 
 .chat__retry-hint {
     font-size: 11px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
     flex: 1;
 }
 

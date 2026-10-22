@@ -4,25 +4,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#ef3124" />
+  <meta name="theme-color" content="#F5F3EE" />
+
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('portal-theme');
+        var theme = stored === 'dark' || stored === 'light'
+          ? stored
+          : window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#141414' : '#F5F3EE');
+      } catch (e) { }
+    })();
+  </script>
 
   <title>Кредитный портал предпринимателя</title>
-  <meta name="description" content="Финансовая сводка, кредитный калькулятор и ИИ-ассистент для малого бизнеса. Прогноз прибыли, подбор кредита и предодобренные предложения." />
+  <meta name="description"
+    content="Финансовая сводка, кредитный калькулятор и ИИ-ассистент для малого бизнеса. Прогноз прибыли, подбор кредита и предодобренные предложения." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="http://localhost:5173/" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Кредитный портал предпринимателя" />
   <meta property="og:title" content="Кредитный портал предпринимателя" />
-  <meta property="og:description" content="Финансовая сводка, кредитный калькулятор и ИИ-ассистент для малого бизнеса." />
+  <meta property="og:description"
+    content="Финансовая сводка, кредитный калькулятор и ИИ-ассистент для малого бизнеса." />
   <meta property="og:image" content="/og-image.png" />
   <meta property="og:locale" content="ru_RU" />
-
   <meta name="twitter:card" content="summary_large_image" />
 
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-  <link rel="preload" href="/src/assets/fonts/alfa-interface-sans_regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/src/assets/fonts/alfa-interface-sans_regular.woff2" as="font" type="font/woff2"
+    crossorigin />
   <link rel="preload" href="/src/assets/fonts/alfa-interface-sans_bold.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/src/assets/fonts/styrene-ui_bold.woff2" as="font" type="font/woff2" crossorigin />
 

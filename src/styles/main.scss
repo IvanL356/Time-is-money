@@ -2,24 +2,70 @@
 @use './variables' as *;
 @use './base';
 
-:root {
-    --color-accent: #{$color-accent};
-    --color-accent-dark: #{$color-accent-dark};
-    --color-accent-soft: #{$color-accent-soft};
-    --color-ink: #{$color-ink};
-    --color-ink-soft: #{$color-ink-soft};
-    --color-muted: #{$color-muted};
-    --color-bg-page: #{$color-bg-page};
-    --color-bg-app: #{$color-bg-app};
-    --color-bg-surface: #{$color-bg-surface};
-    --color-bg-muted: #{$color-bg-muted};
-    --color-line: #{$color-line};
-    --color-positive: #{$color-positive};
-    --color-negative: #{$color-negative};
-    --color-warn: #{$color-warn};
+:root,
+[data-theme='light'] {
+    --color-accent: #ef3124;
+    --color-accent-dark: #d3261a;
+    --color-accent-soft: #fde9e7;
+    --color-accent-line: #f4b5af;
+
+    --color-ink: #1a1a17;
+    --color-ink-soft: #6e6a60;
+
+    --color-bg-page: #f5f3ee;
+    --color-bg-app: #f5f3ee;
+    --color-bg-surface: #ffffff;
+    --color-bg-muted: #f1eee7;
+
+    --color-line: #e5e1d7;
+
+    --color-positive: #0f6b4f;
+    --color-positive-soft: #e2eee8;
+    --color-negative: #b3442e;
+    --color-negative-soft: #f6e3dd;
+    --color-warn: #9c6b12;
+    --color-warn-soft: #f5ecd9;
+
+    --color-hdr: rgba(245, 243, 238, 0.94);
+
     --radius-sm: #{$radius-sm};
     --radius-md: #{$radius-md};
     --radius-lg: #{$radius-lg};
     --container-max: #{$container-max};
     --container-max-assistant: #{$container-max-assistant};
+
+    color-scheme: light;
+}
+
+[data-theme='dark'] {
+    --color-accent: #ff4538;
+    --color-accent-dark: #ef3124;
+    --color-accent-soft: #3a1d1b;
+    --color-accent-line: #74302b;
+
+    --color-ink: #f3f1ed;
+    --color-ink-soft: #9e9a91;
+
+    --color-bg-page: #141414;
+    --color-bg-app: #141414;
+    --color-bg-surface: #1e1e1f;
+    --color-bg-muted: #2a2927;
+
+    --color-line: #35332f;
+
+    --color-positive: #4fc08f;
+    --color-positive-soft: #17332a;
+    --color-negative: #ff7a66;
+    --color-negative-soft: #3b1f1a;
+    --color-warn: #e0ae55;
+    --color-warn-soft: #38301a;
+
+    --color-hdr: rgba(20, 20, 20, 0.92);
+
+    color-scheme: dark;
+}
+
+html,
+body {
+    transition: background-color 0.2s ease, color 0.2s ease;
 }

@@ -1,7 +1,8 @@
 <template>
     <section class="strategies">
         <div class="strategies__grid">
-            <button v-for="(strategy, id) in STRATEGIES" :key="id" type="button" class="strategy" :class="{ 'strategy--active': selected === id }" @click="onSelect(id)">
+            <button v-for="(strategy, id) in STRATEGIES" :key="id" type="button" class="strategy"
+                :class="{ 'strategy--active': selected === id }" @click="onSelect(id)">
                 <span v-if="analysis.recommendedStrategy === id" class="strategy__rec">
                     По ПМкМ
                 </span>
@@ -52,26 +53,29 @@ function onSelect(id: StrategyId): void {
 .strategy {
     position: relative;
     text-align: left;
-    background: $color-bg-surface;
-    border: 1px solid $color-line;
-    border-radius: $radius-md;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
     padding: 18px;
+    color: var(--color-ink);
     transition:
-        border-color $transition-base,
-        background $transition-base;
+        border-color 0.18s ease,
+        background-color 0.18s ease,
+        transform 0.18s ease;
 
     &:hover {
-        border-color: #bfc1c5;
-        background: #fafafb;
+        border-color: var(--color-ink-soft);
+        background: var(--color-bg-muted);
     }
 
     &--active {
-        border-color: $color-accent;
-        background: #fff;
+        border-color: var(--color-accent);
+        background: var(--color-bg-surface);
+        box-shadow: 0 0 0 1px var(--color-accent);
 
         &:hover {
-            border-color: $color-accent;
-            background: #fff;
+            border-color: var(--color-accent);
+            background: var(--color-bg-surface);
         }
     }
 }
@@ -79,13 +83,14 @@ function onSelect(id: StrategyId): void {
 .strategy__title {
     font-size: 15px;
     padding-right: 55px;
+    color: var(--color-ink);
 }
 
 .strategy__desc {
     margin-top: 8px;
     font-size: 12px;
     line-height: 1.55;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
 }
 
 .strategy__rec {
@@ -93,6 +98,12 @@ function onSelect(id: StrategyId): void {
     top: 19px;
     right: 14px;
     font-size: 10px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .strategy {
+        transition: none;
+    }
 }
 </style>

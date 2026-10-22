@@ -133,14 +133,14 @@ function loadColor(payment: number): string {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    border: 1px solid $color-line;
-    border-radius: $radius-md;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
     padding: 20px;
-    background: $color-bg-surface;
-    transition: background $transition-base;
+    background: var(--color-bg-surface);
+    transition: background var(--transition-base);
 
     &--fit {
-        background: #fafafa;
+        background: var(--color-bg-muted);
     }
 }
 
@@ -151,7 +151,7 @@ function loadColor(payment: number): string {
 .offer__desc {
     margin-top: 4px;
     font-size: 11px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
 }
 
 .offer__badges {
@@ -165,20 +165,20 @@ function loadColor(payment: number): string {
     font-weight: 500;
 
     &--positive {
-        color: $color-positive;
+        color: var(--color-positive);
     }
 
     &--dark {
         padding: 2px 8px;
         border-radius: 4px;
-        background: $color-ink;
+        background: var(--color-ink);
         color: #fff;
     }
 }
 
 .offer__amount-label {
     font-size: 11px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
 }
 
 .offer__amount {
@@ -200,7 +200,7 @@ function loadColor(payment: number): string {
     }
 
     dt {
-        color: $color-ink-soft;
+        color: var(--color-ink-soft);
     }
 
     dd {

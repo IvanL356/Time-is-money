@@ -238,11 +238,11 @@ defineExpose({ applyPreset })
     justify-content: space-between;
     gap: 10px;
     font-size: 12px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
 
     b {
         font-size: 14px;
-        color: $color-ink;
+        color: var(--color-ink);
         font-weight: 500;
     }
 }
@@ -251,13 +251,13 @@ defineExpose({ applyPreset })
     display: flex;
     justify-content: space-between;
     font-size: 10.5px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
 }
 
 .calc__seg {
     display: flex;
-    background: #f1f2f3;
-    border-radius: $radius-sm;
+    background: var(--color-bg-muted);
+    border-radius: var(--radius-sm);
     padding: 3px;
 }
 
@@ -265,28 +265,28 @@ defineExpose({ applyPreset })
     flex: 1;
     padding: 9px 6px;
     font-size: 11px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
     border-radius: 6px;
-    transition: background $transition-base, color $transition-base;
+    transition: background var(--transition-base, color var(--transition-base));
 
     &--active {
         background: #fff;
-        color: $color-ink;
+        color: var(--color-ink);
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
     }
 }
 
 .calc__result {
     padding: 20px;
-    background: $color-bg-muted;
-    border-radius: $radius-md;
+    background: var(--color-bg-muted);
+    border-radius: var(--radius-md);
     display: flex;
     flex-direction: column;
 }
 
 .calc__result-label {
     font-size: 12px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
 }
 
 .calc__result-amount {
@@ -299,7 +299,7 @@ defineExpose({ applyPreset })
 
 .calc__meter {
     height: 4px;
-    background: #e3e5e8;
+    background: var(--color-line);
     border-radius: 4px;
     overflow: hidden;
     margin: 14px 0 8px;
@@ -313,7 +313,7 @@ defineExpose({ applyPreset })
 
 .calc__load {
     font-size: 11.5px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
     margin-bottom: 12px;
 }
 
@@ -327,7 +327,7 @@ defineExpose({ applyPreset })
         justify-content: space-between;
         gap: 12px;
         padding: 8px 0;
-        border-bottom: 1px solid $color-line;
+        border-bottom: 1px solid var(--color-line);
         font-size: 12px;
 
         &:last-child {
@@ -336,7 +336,7 @@ defineExpose({ applyPreset })
     }
 
     dt {
-        color: $color-ink-soft;
+        color: var(--color-ink-soft);
     }
 
     dd {

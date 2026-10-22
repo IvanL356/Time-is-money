@@ -87,14 +87,14 @@ function statusIcon(change: number): string {
         text-align: left;
         font-size: 11px;
         font-weight: 400;
-        color: $color-ink-soft;
+        color: var(--color-ink-soft);
         padding: 0 0 12px;
-        border-bottom: 1px solid $color-line;
+        border-bottom: 1px solid var(--color-line);
     }
 
     td {
         padding: 11px 0;
-        border-bottom: 1px solid $color-line;
+        border-bottom: 1px solid var(--color-line);
     }
 
     th:not(:first-child),
@@ -107,7 +107,7 @@ function statusIcon(change: number): string {
     }
 
     &__neg {
-        color: $color-negative;
+        color: var(--color-negative);
     }
 
     &__total td {
@@ -125,15 +125,15 @@ function statusIcon(change: number): string {
     font-weight: 500;
 
     &--positive {
-        color: $color-positive;
+        color: var(--color-positive);
     }
 
     &--negative {
-        color: $color-negative;
+        color: var(--color-negative);
     }
 
     &--neutral {
-        color: $color-ink-soft;
+        color: var(--color-ink-soft);
     }
 
     i {

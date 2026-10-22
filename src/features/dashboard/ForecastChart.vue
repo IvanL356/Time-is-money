@@ -21,6 +21,7 @@ import {
 } from 'chart.js'
 import { FORECAST_MONTHS, HISTORY_MONTHS } from '@/data/profiles'
 import { formatCompact, formatRub } from '@/lib/format'
+import { useChartTheme } from '@/lib/useChartTheme'
 import type { ForecastPoint, ProfileAnalysis } from '@/types/company'
 
 ChartJS.register(
@@ -39,6 +40,8 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+
+const { colors } = useChartTheme()
 
 const labels = computed(() => [...HISTORY_MONTHS, ...FORECAST_MONTHS])
 
@@ -81,7 +84,7 @@ const chartData = computed<ChartData<'line'>>(() => ({
             label: 'Верхняя граница (95%)',
             data: upperBand.value,
             borderColor: 'transparent',
-            backgroundColor: 'rgba(85, 92, 102, 0.08)',
+            backgroundColor: colors.value.bandFill,
             fill: '+1',
             pointRadius: 0,
             pointHoverRadius: 0,
@@ -98,13 +101,13 @@ const chartData = computed<ChartData<'line'>>(() => ({
         {
             label: 'Факт',
             data: factData.value,
-            borderColor: '#18191b',
-            backgroundColor: '#18191b',
+            borderColor: colors.value.factLine,
+            backgroundColor: colors.value.factLine,
             borderWidth: 2.5,
             pointRadius: 4,
             pointHoverRadius: 6,
-            pointBackgroundColor: '#fff',
-            pointBorderColor: '#18191b',
+            pointBackgroundColor: colors.value.pointBg,
+            pointBorderColor: colors.value.factLine,
             pointBorderWidth: 2.5,
             fill: false,
             tension: 0.15,
@@ -112,13 +115,13 @@ const chartData = computed<ChartData<'line'>>(() => ({
         {
             label: 'Прогноз',
             data: forecastData.value,
-            borderColor: '#555c66',
-            backgroundColor: '#555c66',
+            borderColor: colors.value.forecastLine,
+            backgroundColor: colors.value.forecastLine,
             borderWidth: 2.5,
             borderDash: [7, 6],
             pointRadius: 4,
             pointHoverRadius: 6,
-            pointBackgroundColor: '#555c66',
+            pointBackgroundColor: colors.value.forecastLine,
             fill: false,
             tension: 0.15,
         },
@@ -139,12 +142,14 @@ const chartOptions = computed<ChartOptions<'line'>>(() => ({
                 usePointStyle: true,
                 pointStyle: 'circle',
                 font: { size: 11 },
-                color: '#737378',
+                color: colors.value.textMuted,
                 filter: (item) => !item.text.includes('граница'),
             },
         },
         tooltip: {
-            backgroundColor: '#202124',
+            backgroundColor: colors.value.tooltipBg,
+            titleColor: colors.value.tooltipText,
+            bodyColor: colors.value.tooltipText,
             padding: 10,
             titleFont: { size: 12, weight: 600 },
             bodyFont: { size: 12 },
@@ -160,12 +165,12 @@ const chartOptions = computed<ChartOptions<'line'>>(() => ({
     scales: {
         x: {
             grid: { display: false },
-            ticks: { color: '#6b6d72', font: { size: 11, weight: 600 } },
+            ticks: { color: colors.value.text, font: { size: 11, weight: 600 } },
         },
         y: {
-            grid: { color: '#eef0f2' },
+            grid: { color: colors.value.grid },
             ticks: {
-                color: '#85888e',
+                color: colors.value.textMuted,
                 font: { size: 11 },
                 callback: (value) => formatCompact(Number(value)),
             },

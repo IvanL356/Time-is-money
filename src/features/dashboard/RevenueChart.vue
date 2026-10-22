@@ -19,6 +19,7 @@ import {
 } from 'chart.js'
 import { HISTORY_MONTHS } from '@/data/profiles'
 import { formatCompact, formatRub } from '@/lib/format'
+import { useChartTheme } from '@/lib/useChartTheme'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 
@@ -29,13 +30,15 @@ interface Props {
 
 const props = defineProps<Props>()
 
+const { colors } = useChartTheme()
+
 const chartData = computed<ChartData<'bar'>>(() => ({
     labels: [...HISTORY_MONTHS],
     datasets: [
         {
             label: 'Выручка',
             data: [...props.revenue],
-            backgroundColor: '#d8dbe0',
+            backgroundColor: colors.value.barRevenue,
             borderRadius: 6,
             barPercentage: 0.75,
             categoryPercentage: 0.6,
@@ -44,7 +47,9 @@ const chartData = computed<ChartData<'bar'>>(() => ({
         {
             label: 'Прибыль',
             data: [...props.profit],
-            backgroundColor: props.profit.map((p) => (p < 0 ? '#b91c1c' : '#555c66')),
+            backgroundColor: props.profit.map((p) =>
+                p < 0 ? colors.value.barProfitNeg : colors.value.barProfit,
+            ),
             borderRadius: 6,
             barPercentage: 0.75,
             categoryPercentage: 0.6,
@@ -67,11 +72,13 @@ const chartOptions = computed<ChartOptions<'bar'>>(() => ({
                 usePointStyle: true,
                 pointStyle: 'circle',
                 font: { size: 11 },
-                color: '#737378',
+                color: colors.value.textMuted,
             },
         },
         tooltip: {
-            backgroundColor: '#202124',
+            backgroundColor: colors.value.tooltipBg,
+            titleColor: colors.value.tooltipText,
+            bodyColor: colors.value.tooltipText,
             padding: 10,
             titleFont: { size: 12, weight: 600 },
             bodyFont: { size: 12 },
@@ -86,12 +93,12 @@ const chartOptions = computed<ChartOptions<'bar'>>(() => ({
     scales: {
         x: {
             grid: { display: false },
-            ticks: { color: '#6b6d72', font: { size: 11, weight: 600 } },
+            ticks: { color: colors.value.text, font: { size: 11, weight: 600 } },
         },
         y: {
-            grid: { color: '#eef0f2' },
+            grid: { color: colors.value.grid },
             ticks: {
-                color: '#85888e',
+                color: colors.value.textMuted,
                 font: { size: 11 },
                 callback: (value) => formatCompact(Number(value)),
             },

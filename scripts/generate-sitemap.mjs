@@ -10,7 +10,6 @@ const PUBLIC_URL = (process.env.VITE_PUBLIC_URL || 'http://localhost:5173').repl
 const ROUTES = [
     { path: '/cabinet/dashboard', changefreq: 'weekly', priority: 1.0 },
     { path: '/cabinet/products', changefreq: 'weekly', priority: 0.9 },
-    { path: '/assistant', changefreq: 'weekly', priority: 0.9 },
 ]
 
 const today = new Date().toISOString().slice(0, 10)
@@ -25,7 +24,7 @@ const sitemap = `
                 <changefreq>${r.changefreq}</changefreq>
                 <priority>${r.priority.toFixed(1)}</priority>
             </url>`,
-        ).join('\n')}
+).join('\n')}
     </urlset>
 `
 

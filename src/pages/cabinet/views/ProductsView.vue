@@ -1,15 +1,14 @@
 <template>
     <section class="products-view">
         <header class="products-view__head">
-            <h1 class="products-view__title">Кредитные продукты</h1>
-            <p class="products-view__lead">
-                Предложения подобраны по финансовым показателям «{{ profile.name }}». Нагрузка каждого
-                платежа рассчитывается относительно средней месячной прибыли.
+            <div class="products-view__eyebrow">{{ profile.owner }}</div>
+            <h1 class="products-view__title">Продукты и калькулятор</h1>
+            <p class="products-view__sub">
+                {{ profile.name }} · ИНН {{ profile.inn }} · рейтинг {{ profile.rating }} · {{ sphereLabel }}
             </p>
         </header>
 
-        <StrategiesSection :analysis="analysis" :selected="effectiveStrategy" class="products-view__strategies"
-            @select="store.setStrategy" />
+        <StrategiesSection :analysis="analysis" :selected="effectiveStrategy" @select="store.setStrategy" />
 
         <div class="products-view__layout">
             <div class="products-view__main">
@@ -55,37 +54,9 @@ import { usePageMeta } from '@/seo/usePageMeta'
 import { useJsonLd } from '@/seo/useJsonLd'
 import { breadcrumbSchema, loanProductSchema } from '@/seo/schemas'
 
-usePageMeta({
-    title: 'Кредитные продукты и калькулятор',
-    description:
-        'Предодобренные кредитные предложения для малого бизнеса: оборотный кредит, овердрафт, льготный МСП. Калькулятор аннуитетного и дифференцированного платежа.',
-    path: '/cabinet/products',
-})
-
-useJsonLd(
-    breadcrumbSchema([
-        { name: 'Главная', path: '/' },
-        { name: 'Деловой кабинет', path: '/cabinet/dashboard' },
-        { name: 'Кредитные продукты', path: '/cabinet/products' },
-    ]),
-    'breadcrumbs',
-)
-
-useJsonLd(
-    loanProductSchema({
-        name: 'Кредитные продукты для малого бизнеса',
-        description:
-            'Оборотный, инвестиционный, льготный, экспресс-кредиты и овердрафт с предварительным решением.',
-        minRate: 13.5,
-        maxTermMonths: 48,
-        maxAmount: 8_000_000,
-    }),
-    'loan',
-)
-
 const store = useCabinetStore()
 const chat = useChatStore()
-const { profile, analysis, offers, effectiveStrategy } = storeToRefs(store)
+const { profile, analysis, offers, effectiveStrategy, sphereLabel } = storeToRefs(store)
 
 const chatRef = ref<InstanceType<typeof ChatWindow> | null>(null)
 const calcRef = ref<HTMLElement | null>(null)
@@ -101,9 +72,7 @@ const quickQuestions = [
     'Хочу рефинансировать кредит',
 ]
 
-const recommendedProductId = computed(
-    () => RECOMMENDED_PRODUCTS[effectiveStrategy.value],
-)
+const recommendedProductId = computed(() => RECOMMENDED_PRODUCTS[effectiveStrategy.value])
 
 const defaultCalculator = computed(() => {
     const recommended = offers.value.find((o) => o.id === recommendedProductId.value)
@@ -129,11 +98,43 @@ function onOfferApply(offer: CreditOffer): void {
     void chat.send(text)
 }
 
-function onCalcApply(payload: { amount: number; term: number; rate: number; payment: number }): void {
+function onCalcApply(payload: {
+    amount: number
+    term: number
+    rate: number
+    payment: number
+}): void {
     const text = `Рассчитал кредит: ${formatRub(payload.amount)} на ${pluralizeMonths(payload.term)} под ${payload.rate.toFixed(1).replace('.', ',')}%, платёж ${formatRub(payload.payment)}. Что скажешь?`
     void chatRef.value?.sendMessage(text)
     void chat.send(text)
 }
+
+usePageMeta({
+    title: 'Продукты и калькулятор',
+    description:
+        'Предодобренные кредитные предложения для малого бизнеса, калькулятор аннуитетного и дифференцированного платежа и ИИ-ассистент.',
+    path: '/cabinet/products',
+})
+
+useJsonLd(
+    breadcrumbSchema([
+        { name: 'Главная', path: '/' },
+        { name: 'Продукты и калькулятор', path: '/cabinet/products' },
+    ]),
+    'breadcrumbs',
+)
+
+useJsonLd(
+    loanProductSchema({
+        name: 'Кредитные продукты для малого бизнеса',
+        description:
+            'Оборотный, инвестиционный, льготный, экспресс-кредиты и овердрафт с предварительным решением.',
+        minRate: 13.5,
+        maxTermMonths: 48,
+        maxAmount: 8_000_000,
+    }),
+    'loan',
+)
 </script>
 
 <style scoped lang="scss">
@@ -143,12 +144,20 @@ function onCalcApply(payload: { amount: number; term: number; rate: number; paym
     display: flex;
     flex-direction: column;
     gap: 24px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px;
 }
 
 .products-view__head {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
+}
+
+.products-view__eyebrow {
+    font-size: 12px;
+    color: var(--color-ink-soft);
 }
 
 .products-view__title {
@@ -159,10 +168,9 @@ function onCalcApply(payload: { amount: number; term: number; rate: number; paym
     }
 }
 
-.products-view__lead {
-    font-size: 14px;
-    color: $color-ink-soft;
-    max-width: 720px;
+.products-view__sub {
+    font-size: 13px;
+    color: var(--color-ink-soft);
 }
 
 .products-view__layout {
@@ -199,9 +207,9 @@ function onCalcApply(payload: { amount: number; term: number; rate: number; paym
 }
 
 .card {
-    background: $color-bg-surface;
-    border: 1px solid $color-line;
-    border-radius: $radius-lg;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
     padding: 24px;
 
     @include media-sm {
@@ -216,12 +224,8 @@ function onCalcApply(payload: { amount: number; term: number; rate: number; paym
 
 .card__sub {
     font-size: 12px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
     line-height: 1.5;
     margin-bottom: 20px;
-}
-
-.products-view__strategies {
-    margin-top: 0;
 }
 </style>

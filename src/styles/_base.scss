@@ -20,8 +20,8 @@ body {
     font-family: $font-body;
     font-size: 15px;
     line-height: 1.5;
-    color: $color-ink;
-    background: $color-bg-app;
+    color: var(--color-ink);
+    background: var(--color-bg-app);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
@@ -68,8 +68,83 @@ button:disabled {
 }
 
 :focus-visible {
-    outline: 2px solid $color-ink;
+    outline: 2px solid var(--color-ink);
     outline-offset: 3px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--color-line);
+    background: var(--color-bg-surface);
+    color: var(--color-ink);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    min-height: 40px;
+    transition:
+        background-color $transition-base,
+        border-color $transition-base,
+        color $transition-base;
+
+    &:hover:not(:disabled) {
+        background: var(--color-bg-muted);
+    }
+
+    &--primary {
+        background: var(--color-accent);
+        border-color: var(--color-accent);
+        color: #fff;
+
+        &:hover:not(:disabled) {
+            background: var(--color-accent-dark);
+            border-color: var(--color-accent-dark);
+        }
+    }
+
+    &--block {
+        width: 100%;
+    }
+
+    &--sm {
+        min-height: 32px;
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+}
+
+input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--color-line);
+    accent-color: var(--color-accent);
+    cursor: pointer;
+
+    &::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--color-accent);
+        border: 3px solid var(--color-bg-surface);
+        box-shadow: 0 0 0 1px var(--color-accent);
+    }
+
+    &::-moz-range-thumb {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--color-accent);
+        border: 3px solid var(--color-bg-surface);
+        box-shadow: 0 0 0 1px var(--color-accent);
+    }
 }
 
 .press-feedback {
@@ -91,80 +166,15 @@ a.btn:active,
     filter: brightness(0.95);
 }
 
-.btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border: 1px solid $color-line;
-    background: $color-bg-surface;
-    border-radius: $radius-sm;
-    padding: 10px 14px;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.3;
-    min-height: 40px;
-    transition:
-        background $transition-base,
-        border-color $transition-base;
-
-    &:hover:not(:disabled) {
-        background: $color-bg-muted;
-    }
-
-    &--primary {
-        background: $color-accent;
-        border-color: $color-accent;
-        color: #fff;
-
-        &:hover:not(:disabled) {
-            background: $color-accent-dark;
-            border-color: $color-accent-dark;
-        }
-    }
-
-    &--block {
-        width: 100%;
-    }
-
-    &--sm {
-        min-height: 32px;
-        padding: 6px 10px;
-        font-size: 12px;
-    }
-}
-
 input[type='range'] {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 100%;
-    height: 4px;
-    border-radius: 2px;
-    background: #dedee2;
-    accent-color: $color-accent;
-    cursor: pointer;
-
-    &::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        background: $color-accent;
-        border: 3px solid #fff;
-        box-shadow: 0 0 0 1px $color-accent;
-    }
-
-    &::-moz-range-thumb {
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
-        background: $color-accent;
-        border: 3px solid #fff;
-        box-shadow: 0 0 0 1px $color-accent;
-    }
+    touch-action: pan-y;
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .press-feedback {
+        scale: 1 !important;
+        will-change: auto;
+    }
 
     *,
     *::before,
@@ -172,10 +182,5 @@ input[type='range'] {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
-    }
-
-    .press-feedback {
-        scale: 1 !important;
-        will-change: auto;
     }
 }

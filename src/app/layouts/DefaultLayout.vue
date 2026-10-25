@@ -2,30 +2,66 @@
     <div class="layout">
         <header class="layout__header">
             <div class="layout__inner">
-                <RouterLink :to="{ name: 'cabinet.dashboard' }" class="layout__brand">
+                <RouterLink :to="homeRoute" class="layout__brand">
                     <span class="layout__mark" aria-hidden="true">А</span>
                     <span class="layout__name">Альфа<span>Бизнес</span></span>
                 </RouterLink>
 
-                <nav class="layout__tabs" role="tablist">
-                    <RouterLink :to="{ name: 'cabinet.dashboard' }" class="layout__tab"
-                        active-class="layout__tab--active" @mouseenter="prefetchDashboard" @focus="prefetchDashboard">
-                        Сводка
-                    </RouterLink>
-                    <RouterLink :to="{ name: 'cabinet.products' }" class="layout__tab"
-                        active-class="layout__tab--active" @mouseenter="prefetchProducts" @focus="prefetchProducts">
-                        Продукты и калькулятор
-                    </RouterLink>
+                <nav class="layout__tabs" role="tablist" v-if="authUser">
+                    <template v-if="authUser.role === 'client'">
+                        <RouterLink :to="{ name: 'client.dashboard' }" class="layout__tab"
+                            active-class="layout__tab--active">Сводка</RouterLink>
+                        <RouterLink :to="{ name: 'client.products' }" class="layout__tab"
+                            active-class="layout__tab--active">Продукты и калькулятор</RouterLink>
+                    </template>
+
+                    <template v-else-if="authUser.role === 'manager'">
+                        <RouterLink :to="{ name: 'manager.queue' }" class="layout__tab"
+                            active-class="layout__tab--active">Очередь заявок</RouterLink>
+                        <RouterLink :to="{ name: 'manager.rules' }" class="layout__tab"
+                            active-class="layout__tab--active">Правила</RouterLink>
+                    </template>
+
+                    <template v-else-if="authUser.role === 'analyst'">
+                        <RouterLink :to="{ name: 'analyst.audit' }" class="layout__tab"
+                            active-class="layout__tab--active">Журнал аудита</RouterLink>
+                        <RouterLink :to="{ name: 'analyst.rules' }" class="layout__tab"
+                            active-class="layout__tab--active">Правила</RouterLink>
+                    </template>
                 </nav>
 
                 <div class="layout__controls">
-                    <label class="layout__select">
+                    <label class="layout__select" v-if="authUser?.role === 'client' && companies.length > 0">
                         <span class="layout__select-label">Компания</span>
-                        <select :value="selectedProfileId"
-                            @change="onProfileChange(($event.target as HTMLSelectElement).value as ProfileId)">
-                            <option v-for="(p, key) in PROFILES" :key="key" :value="key">{{ p.name }}</option>
+                        <select :value="currentCompany?.id"
+                            @change="onCompanyChange(($event.target as HTMLSelectElement).value)">
+                            <option v-for="c in companies" :key="c.id" :value="c.id">{{ c.name }}</option>
                         </select>
                     </label>
+
+                    <div class="notifications-wrapper" v-if="authUser">
+                        <button class="layout__icon-btn" @click.stop="toggleNotifications" aria-label="Уведомления">
+                            <i class="fa-regular fa-bell" aria-hidden="true" />
+                            <span v-if="notifications.unreadCount > 0" class="notifications-badge">{{
+                                notifications.unreadCount
+                                }}</span>
+                        </button>
+
+                        <div v-if="showNotifications" class="notifications-dropdown" @click.stop>
+                            <div class="notifications-head">
+                                <span>Уведомления</span>
+                                <button v-if="notifications.unreadCount > 0" @click="notifications.markAllAsRead"
+                                    class="mark-all">Прочитать все</button>
+                            </div>
+                            <div class="notifications-list">
+                                <div v-for="n in notifications.items" :key="n.id" class="notification-item"
+                                    :class="{ 'is-unread': !n.read }" @click="notifications.markAsRead(n.id)">
+                                    <div class="notification-title">{{ n.title }}</div>
+                                    <div class="notification-body">{{ n.body }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                     <button type="button" class="layout__icon-btn" :aria-label="isDark ? 'Светлая тема' : 'Тёмная тема'"
                         @click="themeStore.toggle()">
@@ -33,40 +69,35 @@
                     </button>
 
                     <template v-if="authUser">
-                        <span class="layout__user" :title="authUser.email">{{ authUser.email }}</span>
-                        <button type="button" class="layout__icon-btn" aria-label="Выйти" @click="authStore.logout()">
+                        <span class="layout__user" :title="authUser.email">{{ authUser.full_name }}</span>
+                        <button type="button" class="layout__icon-btn" aria-label="Выйти" @click="onLogout">
                             <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true" />
                         </button>
                     </template>
-
-                    <button v-else type="button" class="btn btn--sm layout__login-btn" @click="loginOpen = true">
-                        Войти
-                    </button>
                 </div>
             </div>
         </header>
 
+        <div v-if="showNotifications" class="notifications-backdrop" @click="showNotifications = false"></div>
+
         <main class="layout__main">
             <RouterView />
         </main>
-
-        <LoginModal :open="loginOpen" @close="loginOpen = false" />
     </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { RouterLink, RouterView } from 'vue-router'
+import { computed, onMounted, ref, onBeforeUnmount } from 'vue'
+import { RouterLink, RouterView, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import { useCabinetStore } from '@/stores/cabinet'
+import { useCompanyStore } from '@/stores/company'
 import { useThemeStore } from '@/stores/theme'
 import { useAuthStore } from '@/stores/auth'
-import { PROFILES } from '@/data/profiles'
-import type { ProfileId } from '@/types/company'
-import LoginModal from '@/features/auth/LoginModal.vue'
+import { useNotificationStore } from '@/stores/notification'
 
-const cabinet = useCabinetStore()
-const { selectedProfileId } = storeToRefs(cabinet)
+const router = useRouter()
+const companyStore = useCompanyStore()
+const { companies, currentCompany } = storeToRefs(companyStore)
 
 const themeStore = useThemeStore()
 const { theme } = storeToRefs(themeStore)
@@ -75,17 +106,32 @@ const isDark = computed(() => theme.value === 'dark')
 const authStore = useAuthStore()
 const { user: authUser } = storeToRefs(authStore)
 
-const prefetchDashboard = () => {
-    void import('@/pages/cabinet/views/DashboardView.vue')
-}
-const prefetchProducts = () => {
-    void import('@/pages/cabinet/views/ProductsView.vue')
+const notifications = useNotificationStore()
+const showNotifications = ref(false)
+
+const homeRoute = computed(() => {
+    if (authUser.value?.role === 'manager') return { name: 'manager.queue' }
+    if (authUser.value?.role === 'analyst') return { name: 'analyst.audit' }
+    return { name: 'client.dashboard' }
+})
+
+onMounted(() => {
+    if (authUser.value?.role === 'client' && companies.value.length === 0) {
+        companyStore.fetchCompanies()
+    }
+})
+
+function onCompanyChange(id: string): void {
+    companyStore.selectCompany(id)
 }
 
-const loginOpen = ref(false)
+function onLogout(): void {
+    authStore.logout()
+    router.push({ name: 'login' })
+}
 
-function onProfileChange(id: ProfileId): void {
-    cabinet.setProfile(id)
+function toggleNotifications() {
+    showNotifications.value = !showNotifications.value
 }
 </script>
 
@@ -102,13 +148,10 @@ function onProfileChange(id: ProfileId): void {
     border-bottom: 1px solid var(--color-line);
     background: var(--color-hdr);
     backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
     position: sticky;
     top: 0;
     z-index: 100;
-    transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .layout__inner {
@@ -119,6 +162,7 @@ function onProfileChange(id: ProfileId): void {
     display: flex;
     align-items: center;
     gap: 20px;
+    position: relative;
 }
 
 .layout__brand {
@@ -162,18 +206,16 @@ function onProfileChange(id: ProfileId): void {
     font-size: 14px;
     font-weight: 500;
     white-space: nowrap;
-    transition:
-        background-color 0.15s ease,
-        color 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
 
-    &:hover {
-        color: var(--color-ink);
-    }
+.layout__tab:hover {
+    color: var(--color-ink);
+}
 
-    &--active {
-        background: var(--color-ink);
-        color: var(--color-bg-surface);
-    }
+.layout__tab--active {
+    background: var(--color-ink);
+    color: var(--color-bg-surface);
 }
 
 .layout__controls {
@@ -187,24 +229,24 @@ function onProfileChange(id: ProfileId): void {
     display: flex;
     align-items: center;
     gap: 6px;
+}
 
-    &-label {
-        font-size: 11px;
-        color: var(--color-ink-soft);
-        font-weight: 500;
-    }
+.layout__select-label {
+    font-size: 11px;
+    color: var(--color-ink-soft);
+    font-weight: 500;
+}
 
-    select {
-        border: 1px solid var(--color-line);
-        background: var(--color-bg-surface);
-        color: var(--color-ink);
-        border-radius: 8px;
-        padding: 7px 10px;
-        font-size: 12px;
-        max-width: 160px;
-        cursor: pointer;
-        transition: border-color 0.15s ease;
-    }
+.layout__select select {
+    border: 1px solid var(--color-line);
+    background: var(--color-bg-surface);
+    color: var(--color-ink);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    max-width: 200px;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
 }
 
 .layout__icon-btn {
@@ -218,13 +260,12 @@ function onProfileChange(id: ProfileId): void {
     place-items: center;
     cursor: pointer;
     font-size: 14px;
-    transition:
-        background-color 0.15s ease,
-        border-color 0.15s ease;
+    transition: background-color 0.15s ease;
+    position: relative;
+}
 
-    &:hover {
-        background: var(--color-bg-muted);
-    }
+.layout__icon-btn:hover {
+    background: var(--color-bg-muted);
 }
 
 .layout__user {
@@ -236,12 +277,101 @@ function onProfileChange(id: ProfileId): void {
     white-space: nowrap;
 }
 
-.layout__login-btn {
-    height: 36px;
-}
-
 .layout__main {
     flex: 1;
+}
+
+.notifications-wrapper {
+    position: relative;
+}
+
+.notifications-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: var(--color-accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--color-bg-surface);
+}
+
+.notifications-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+}
+
+.notifications-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 320px;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+    overflow: hidden;
+}
+
+.notifications-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.mark-all {
+    background: none;
+    border: none;
+    color: var(--color-accent);
+    font-size: 11px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.notifications-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-line);
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.notification-item:last-child {
+    border-bottom: none;
+}
+
+.notification-item:hover {
+    background: var(--color-bg-muted);
+}
+
+.notification-item.is-unread {
+    background: #fff8ec;
+}
+
+.notification-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.notification-body {
+    font-size: 12px;
+    color: var(--color-ink-soft);
 }
 
 @include media-md {

@@ -1,19 +1,16 @@
 <template>
     <div class="kpi">
-        <div class="kpi__label">
-            {{ label }}
-        </div>
+        <div class="kpi__label">{{ label }}</div>
         <div class="kpi__value" :class="valueClass">
-            {{ value }}
+            <NumberFlow :value="numericValue" :format="formatOptions" :suffix="suffix" :trend="1" />
         </div>
-        <div v-if="note" class="kpi__note">
-            {{ note }}
-        </div>
+        <div v-if="note" class="kpi__note">{{ note }}</div>
     </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import NumberFlow from '@number-flow/vue'
 
 interface Props {
     label: string
@@ -27,6 +24,36 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const valueClass = computed(() => `kpi__value--${props.tone}`)
+
+const numericValue = computed(() => {
+    const clean = props.value.replace(/[^\d.-]/g, '')
+    const num = parseFloat(clean)
+    return isNaN(num) ? 0 : num
+})
+
+const formatOptions = computed(() => {
+    if (props.value.includes('₽')) {
+        return {
+            style: 'currency' as const,
+            currency: 'RUB',
+            maximumFractionDigits: 0,
+        }
+    }
+    if (props.value.includes('%')) {
+        return {
+            style: 'percent' as const,
+            maximumFractionDigits: 1,
+        }
+    }
+    return {
+        useGrouping: true,
+        maximumFractionDigits: 1,
+    }
+})
+
+const suffix = computed(() => {
+    return ''
+})
 </script>
 
 <style scoped lang="scss">

@@ -131,6 +131,12 @@ const chartData = computed<ChartData<'line'>>(() => ({
 const chartOptions = computed<ChartOptions<'line'>>(() => ({
     responsive: true,
     maintainAspectRatio: false,
+    animations: {
+        y: {
+            duration: 800,
+            easing: 'easeOutQuart'
+        }
+    },
     interaction: { mode: 'index', intersect: false },
     plugins: {
         legend: {

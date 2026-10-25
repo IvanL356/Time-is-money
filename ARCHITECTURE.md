@@ -46,8 +46,12 @@ flowchart TB
     end
 
     subgraph Stores["🗃️ stores/"]
-        S1[cabinet]
-        S2[chat]
+        S1[auth]
+        S2[company]
+        S3[finances]
+        S4[application]
+        S5[notification]
+        S6[chat]
     end
 
     subgraph Core["⚙️ data/ + lib/ + types/"]

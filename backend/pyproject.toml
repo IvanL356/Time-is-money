@@ -1,0 +1,20 @@
+[project]
+name = "alfa-future-backend-rfm"
+version = "0.2.0"
+# 3.15 пока не подходит: у asyncpg нет готовых сборок под неё
+requires-python = ">=3.12,<3.15"
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+extend-exclude = ["migrations/*/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "SIM", "RUF"]
+ignore = ["B008", "RUF001", "RUF002", "RUF003"]  # Depends() в аргументах; кириллица в строках
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]

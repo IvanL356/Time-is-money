@@ -1,0 +1,23 @@
+# Монолит MVP в одном контейнере (SQLite в томе app-data):
+#   docker compose up --build            → http://127.0.0.1:8000/docs
+# С PostgreSQL в соседнем контейнере (ближе к общему стенду):
+#   docker compose -f docker-compose.yml -f docker-compose.postgres.yml up --build
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      SEED_DEMO: "true" # локальный стенд — с демо-компаниями cafe/build/shop и каталогом
+      # Только бэкенд, без ИИ — встроенная заглушка. Вся связка с ИИ и сайтом — docker-compose.yml
+      # в корне рабочей папки (рядом с ai/ и frontend/)
+      ASSISTANT_BACKEND: ${ASSISTANT_BACKEND:-stub}
+      SCORER_BACKEND: ${SCORER_BACKEND:-rule_based}
+    volumes:
+      - app-data:/app/data
+      - ./ml_exchange:/app/ml_exchange # папка обмена с ИИ-моделью (ML_TRANSPORT=file)
+      # Собранный фронтенд с корня сайта — раскомментировать и указать его папку dist:
+      # - ../frontend/dist:/app/frontend:ro
+
+volumes:
+  app-data:

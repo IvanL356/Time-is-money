@@ -1,0 +1,125 @@
+{
+  "source": "synthetic_demo_not_bank_tariffs",
+  "company": {
+    "id": "00000000-0000-4000-8000-000000000900",
+    "name": "Учебная компания — синтетические данные",
+    "legal_form": "ooo",
+    "activity": "Розничная торговля",
+    "industry": "Розничная торговля",
+    "annual_revenue": 24000000,
+    "business_age_months": 36,
+    "credit_rating": "A",
+    "has_collateral": false,
+    "business_size": "small",
+    "recommended_strategy": "balance"
+  },
+  "finances": {
+    "company_id": "00000000-0000-4000-8000-000000000900",
+    "months": [],
+    "recommended_strategy": "balance"
+  },
+  "products": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "slug": "synthetic-demo-1",
+      "name": "Учебный продукт: оборотный",
+      "product_type": "working_capital",
+      "description": "Синтетическая запись для проверки API. Не действующие условия банка.",
+      "min_amount": 100000,
+      "max_amount": 15000000,
+      "min_term_months": 1,
+      "max_term_months": 120,
+      "rate_from": 20.0,
+      "rate_to": 28.0,
+      "requires_collateral": false,
+      "min_business_age_months": 0,
+      "min_annual_revenue": 0,
+      "legal_forms": [
+        "ip",
+        "ooo",
+        "ao"
+      ],
+      "purposes": [
+        "working_capital"
+      ],
+      "decision_days": 5
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "slug": "synthetic-demo-2",
+      "name": "Учебный продукт: инвестиционный",
+      "product_type": "investment",
+      "description": "Синтетическая запись для проверки API. Не действующие условия банка.",
+      "min_amount": 100000,
+      "max_amount": 15000000,
+      "min_term_months": 1,
+      "max_term_months": 120,
+      "rate_from": 20.0,
+      "rate_to": 28.0,
+      "requires_collateral": false,
+      "min_business_age_months": 0,
+      "min_annual_revenue": 0,
+      "legal_forms": [
+        "ip",
+        "ooo",
+        "ao"
+      ],
+      "purposes": [
+        "equipment",
+        "real_estate",
+        "expansion"
+      ],
+      "decision_days": 5
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "slug": "synthetic-demo-3",
+      "name": "Учебный продукт: овердрафт",
+      "product_type": "overdraft",
+      "description": "Синтетическая запись для проверки API. Не действующие условия банка.",
+      "min_amount": 100000,
+      "max_amount": 15000000,
+      "min_term_months": 1,
+      "max_term_months": 120,
+      "rate_from": 20.0,
+      "rate_to": 28.0,
+      "requires_collateral": false,
+      "min_business_age_months": 0,
+      "min_annual_revenue": 0,
+      "legal_forms": [
+        "ip",
+        "ooo",
+        "ao"
+      ],
+      "purposes": [
+        "cash_gap"
+      ],
+      "decision_days": 5
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "slug": "synthetic-demo-4",
+      "name": "Учебный продукт: рефинансирование",
+      "product_type": "working_capital",
+      "description": "Синтетическая запись для проверки API. Не действующие условия банка.",
+      "min_amount": 100000,
+      "max_amount": 15000000,
+      "min_term_months": 1,
+      "max_term_months": 120,
+      "rate_from": 20.0,
+      "rate_to": 28.0,
+      "requires_collateral": false,
+      "min_business_age_months": 0,
+      "min_annual_revenue": 0,
+      "legal_forms": [
+        "ip",
+        "ooo",
+        "ao"
+      ],
+      "purposes": [
+        "refinancing"
+      ],
+      "decision_days": 5
+    }
+  ]
+}

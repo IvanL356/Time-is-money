@@ -1,0 +1,47 @@
+# Проверки бэкенда: на каждый push в ветку backend и на каждый pull request.
+# Тесты работают на своих SQLite-файлах, поэтому ни PostgreSQL, ни .env здесь не нужны.
+name: Backend tests
+
+on:
+  push:
+    branches: [backend]
+  pull_request:
+  workflow_dispatch: # ручной запуск со страницы Actions
+
+permissions:
+  contents: read
+
+concurrency:
+  # Новый push в ту же ветку отменяет ещё идущую проверку старого
+  group: backend-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Ruff + pytest (Python 3.13)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Получить код
+        uses: actions/checkout@v7
+
+      - name: Установить Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Установить зависимости
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Линтер — ruff check
+        run: ruff check app tests migrations tools
+
+      - name: Форматирование — ruff format --check
+        run: ruff format --check app tests migrations tools
+
+      - name: Тесты — pytest
+        run: pytest -q

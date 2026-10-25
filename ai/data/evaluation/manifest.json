@@ -1,0 +1,25 @@
+{
+  "created_at": "2026-10-16T16:39:58.700860+00:00",
+  "role": "sealed_independent_test",
+  "version": 1,
+  "counts": {
+    "single_intent": 125,
+    "clarification": 10
+  },
+  "labels": {
+    "working_capital": 25,
+    "investment": 25,
+    "overdraft": 25,
+    "refinance": 25,
+    "consultation": 25
+  },
+  "files": {
+    "heldout_ru_v1.jsonl": "bae8f587b4ddef729f4c8cb6fc4be83e97f48e72dfe854a8121ece4c6cda9dd1",
+    "POLICY.md": "ad747794f382caaa4ca65c86cd2f0e5b4403e63d422bfecb04212a114e881999"
+  },
+  "prohibited_uses": [
+    "checkpoint_selection",
+    "threshold_tuning",
+    "training_augmentation"
+  ]
+}

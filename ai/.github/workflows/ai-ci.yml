@@ -1,0 +1,71 @@
+name: AI Credit Recognition CI
+
+on:
+  push:
+    branches:
+      - ai
+  pull_request:
+    branches:
+      - ai
+      - main
+
+jobs:
+  test-ai:
+    name: Run AI Tests and Quality Gates
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify Dataset Integrity
+        run: |
+          PYTHONPATH=src python scripts/verify_dataset.py
+
+      - name: Verify Pretrained Model & Baseline Lift
+        run: |
+          PYTHONPATH=src python scripts/verify_model.py
+
+      - name: Run Intent Probe Evaluation
+        run: |
+          PYTHONPATH=src python scripts/probe_intents.py
+
+      - name: Run Test Suite with Pytest
+        run: |
+          PYTHONPATH=src:scripts python -m pytest -v --tb=short
+
+  test-neural:
+    name: Verify fine-tuned RuBERT weights
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: |
+            requirements.txt
+            requirements-neural.txt
+      - name: Install neural runtime
+        run: python -m pip install -r requirements-neural.txt
+      - name: Verify frozen predictions and artifact hashes
+        run: python scripts/verify_neural_delivery.py
+      - name: Test neural API and database catalog contract
+        run: python -m pytest -q tests/test_neural_api.py tests/test_catalog.py tests/test_neural_evaluation.py

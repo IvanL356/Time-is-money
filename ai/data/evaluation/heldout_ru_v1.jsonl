@@ -1,0 +1,135 @@
+{"id": "working_capital-01", "text": "Винодельне нужны деньги на стеклотару для текущего урожая, продавать будем зимой.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-02", "text": "Мы печатаем этикетки. Хотим разово профинансировать бумагу и краску для большого тиража.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-03", "text": "Сыроварня просит заём на молоко для производства ближайшие полгода.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-04", "text": "Закупаем расходники для действующей стоматологии: перчатки, пломбы и анестетики.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-05", "text": "У селлера кончился запас зарядок; нужна партия на перепродажу на маркетплейсе.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-06", "text": "Оптовый склад хочет оплатить сезонный запас семян. Помещение покупать не будем.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-07", "text": "Надо выдать аванс субподрядчикам для исполнения уже заключённого контракта.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-08", "text": "У нас доставка обедов, финансирование нужно на продукты и упаковку на квартал.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-09", "text": "Магазину детской одежды нужна предоплата фабрике за осеннюю коллекцию.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-10", "text": "Не новый станок: деньги нужны на металл, который переработаем и продадим.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-11", "text": "Кофейня берёт средства для покупки зёрен и молока, новую точку не открываем.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-12", "text": "Хочу вложить заём в товар на полки действующей аптеки, а не в ремонт.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-13", "text": "Внешний кредит закрывать не нужно, требуется оплата поставщику муки.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-14", "text": "Для гостиницы закупаем бельё на замену и моющие средства, расширения нет.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-15", "text": "Нужна оборотка 780 тыс на запас комплктующих для заказов, которые уже приняты.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-16", "text": "Берём крупную партию кормов для последующей продажи в зоомагазине.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-17", "text": "На три месяца требуется финансирование рекламной кампании нашего магазина.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-18", "text": "Мы студия игр, хотим кредит на зарплату разработчиков до выпуска проекта.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-19", "text": "Сумма пойдёт на закупку древесины для выполнения оплачиваемого позднее заказа.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-20", "text": "Деньги нужны на таможенный платёж и доставку очередной партии обуви для продажи.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-21", "text": "Не нужен минус по счёту: хочу обычный кредит на сырьё с погашением по графику.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-22", "text": "Есть действующий заём, но менять его не собираюсь. Нужны средства на закупку рыбы.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-23", "text": "Швейному цеху нужен кредит, чтобы закупить ткань для текущих клиентов.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-24", "text": "Фермер берёт деньги на удобрения и дизель для посевной, техника уже есть.", "label": "working_capital", "suite": "single_intent"}
+{"id": "working_capital-25", "text": "ИП нужен займ на пополнение товарных запасов, деньги покупателей приходят регулярно.", "label": "working_capital", "suite": "single_intent"}
+{"id": "investment-01", "text": "Гончарной мастерской нужна новая промышленная печь, она будет служить несколько лет.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-02", "text": "Для сети пекарен покупаем собственное здание производственного цеха.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-03", "text": "Нужны средства на открытие второй ветеринарной клиники с ремонтом помещения.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-04", "text": "Перевозчик хочет приобрести два грузовика вместо аренды у подрядчика.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-05", "text": "Планируем построить холодильный склад на участке предприятия.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-06", "text": "Берём станок с ЧПУ для увеличения мощности производства мебельных фасадов.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-07", "text": "Не товар на перепродажу: витрины и холодильники останутся в нашем магазине.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-08", "text": "Сырьё уже оплачено. Кредит нужен на новую автоматическую линию розлива.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-09", "text": "Нужен долгий заём, чтобы установить солнечную электростанцию на крыше завода.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-10", "text": "Хочу купить помещение под свою парикмахерскую, аренду больше платить не хочу.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-11", "text": "Потребуется финансирование капитальной реконструкции ресторана.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-12", "text": "Для действующей фотостудии покупаем профессиональную камеру, пользоваться будем сами.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-13", "text": "Открываем гостиницу: деньги нужны на строительство и оснащение номеров.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-14", "text": "Медицинский центр приобретает аппарат МРТ для оказания услуг пациентам.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-15", "text": "Типография приобретает печатный пресс, бумагу закупать на этот кредит не будем.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-16", "text": "Для фермы хотим построить коровник и установить доильное оборудование.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-17", "text": "Не закрываем долги — расширяем производство, покупаем дополнительный экструдер.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-18", "text": "Нужны деньги на собственную мойку самообслуживания с нуля.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-19", "text": "Пекарня просит займ на замену вентиляции и капитальный ремонт цеха.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-20", "text": "Покупка серверов в собственный дата-центр — это цель нашего кредита.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-21", "text": "Хотим оборудовать новую лабораторию контроля качества на заводе.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-22", "text": "Средства пойдут на приобретение погрузчика для собственного склада.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-23", "text": "Нужен кредит на расширение: пристроить к действующему детсаду ещё один корпус.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-24", "text": "Не кассовый разрыв, мы покупаем франшизу и полностью оснащаем новую точку.", "label": "investment", "suite": "single_intent"}
+{"id": "investment-25", "text": "Покупаем комбайн для работы в хозяйстве. На топливо средства уже предусмотрены.", "label": "investment", "suite": "single_intent"}
+{"id": "overdraft-01", "text": "Нужно иногда уходить в минус на расчётном счёте до поступления ежедневной выручки.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-02", "text": "Поставщик списывает оплату утром, а эквайринг зачисляет её вечером. Нужен лимит к счёту.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-03", "text": "Каждую пятницу не хватает на зарплату, в понедельник приходят оплаты клиентов. Хочу автоматическое покрытие.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-04", "text": "Нужен овердрафт для ООО с погашением входящими платежами.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-05", "text": "Ищем разрешённый минус по р/с, отдельный разовый кредит брать не хотим.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-06", "text": "У турагентства платежи клиентов через три дня, а счета отелей нужно оплатить сегодня. Нужен лимит на эти дни.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-07", "text": "Нужен резерв на счёте: как только покупатели перечислят деньги, долг должен погаситься сам.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-08", "text": "Можно подключить краткосрочный лимит к нашему расчётному счёту на случаи нехватки остатка?", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-09", "text": "Товар закупаем своими средствами, интересует только разрешённый отрицательный остаток на счёте.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-10", "text": "Не хочу кредит на год, нужен минус по счёту на два-три дня между платежами.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-11", "text": "Маркетплейс перечисляет выручку по вторникам, а аренда в понедельник. Требуется лимит по р/с.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-12", "text": "Нужен овердрафт без отдельной выдачи всей суммы, брать только недостающее при оплате.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-13", "text": "Наш бизнес получает выручку ежедневно. Нужна банковская подушка на счёте с автоматическим возвратом.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-14", "text": "Хотим оплачивать платёжки сверх остатка, поступления на расчётный счёт закроют задолженность.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-15", "text": "Овердрафт для кофейни: лимит 300 тысяч, погашение из зачислений эквайринга.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-16", "text": "Не на покупку оборудования: нужна возможность временно платить со счёта в минус.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-17", "text": "Зарплата десятого, а основной покупатель платит двенадцатого. Нужен возобновляемый минус к счёту.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-18", "text": "Требуется подстраховка платежей на пару суток и автоматическое погашение при поступлении денег.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-19", "text": "Хочу оформить авердрафт к расчетному счету нашей мастерской.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-20", "text": "Для транспортной фирмы нужен лимит сверх остатка на счёте, закрывать будем входящей выручкой.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-21", "text": "Разовый кредит на сырьё не подходит, нужен именно овердрафт на действующий счёт.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-22", "text": "Счёт иногда пуст в момент налогового списания, деньги приходят завтра. Нужен разрешённый минус.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-23", "text": "Оплаты покупателей идут неровно, можно временно уходить ниже нуля на р/с с погашением поступлениями?", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-24", "text": "Не рефинансирование. Хотим подключить лимит к счёту для ежедневных коротких разрывов.", "label": "overdraft", "suite": "single_intent"}
+{"id": "overdraft-25", "text": "Денег на счёте хватает почти всегда, но нужен овердрафт как резерв на редкие платежи.", "label": "overdraft", "suite": "single_intent"}
+{"id": "refinance-01", "text": "Хотим перевести действующий кредит компании из другого банка к вам под меньший процент.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-02", "text": "У ООО три банковских займа, нужна одна новая ссуда, чтобы погасить все старые.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-03", "text": "Цель кредита — полностью закрыть остаток долга перед прежним банком.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-04", "text": "Оборудование уже куплено в кредит, хотим заменить этот заём более дешёвым.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-05", "text": "Нужно рефинансировать бизнес-кредит с остатком 4,3 миллиона.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-06", "text": "Не закупка товара: нам требуется снизить ставку по уже выданной ссуде.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-07", "text": "У ИП дорогой заём на оборотку, ищем другой банк для его погашения.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-08", "text": "Новый кредит нужен исключительно для досрочного погашения действующего.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-09", "text": "Объединить остатки двух кредитов фирмы в один платёж — это наша задача.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-10", "text": "Можно выдать деньги на погашение кредита, который сейчас обслуживаем в стороннем банке?", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-11", "text": "Нужна перекредитовка ООО, по старому договору слишком высокий ежемесячный платёж.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-12", "text": "Поставщикам ничего не должны, закрыть хотим именно банковский кредит.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-13", "text": "Есть ипотека на коммерческое помещение, хотим перенести долг в другой банк.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-14", "text": "Погасить прежний заём и увеличить срок нового, чтобы облегчить платёж для компании.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-15", "text": "Мне нужна рефинансирация кредита ИП, ставку хотелось бы ниже нынешней.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-16", "text": "Кассового разрыва нет. Хотим заменить существующую кредитную линию новым кредитом.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-17", "text": "На развитие сейчас не берём: новый долг направим на закрытие старого долга банку.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-18", "text": "У компании кредиты под 29 и 31 процент. Можно объединить их у вас дешевле?", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-19", "text": "Нужен заём для выплаты остатка основного долга по действующему банковскому договору.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-20", "text": "Покупать новый грузовик не будем, хотим перекредитовать уже взятый на него кредит.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-21", "text": "Кредит на станок платим год. Ищем банк, который погасит этот кредит и даст меньшую ставку.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-22", "text": "Не оплатить счёт поставщика, а перевести наш кредит из банка Б в ваш банк.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-23", "text": "Рассматриваем рефинансирование задолженности предприятия перед двумя банками.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-24", "text": "План — закрыть существующий бизнес-заём новой ссудой с более длинным сроком.", "label": "refinance", "suite": "single_intent"}
+{"id": "refinance-25", "text": "Хотим заменить старый кредит на закупку сырья, остаток 900 тысяч, просрочек нет.", "label": "refinance", "suite": "single_intent"}
+{"id": "consultation-01", "text": "Какой кредит вообще бывает для маленького бизнеса? Пока цель не выбрал.", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-02", "text": "Хочу взять деньги для компании, но не знаю, на что точно их направлю.", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-03", "text": "Здравствуйте, помогите разобраться в ваших кредитных продуктах.", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-04", "text": "У меня ИП. Какие документы обычно нужны, чтобы обсудить финансирование?", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-05", "text": "Сколько времени занимает рассмотрение заявки? Продукт ещё не выбирали.", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-06", "text": "На что обратить внимание при сравнении кредитов для бизнеса?", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-07", "text": "Нужна консультация: либо купим станок, либо закупим товар, пока не решили.", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-08", "text": "Может быть рефинансировать долг, а может открыть точку — надо сначала обсудить варианты.", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-09", "text": "Какие минимальные требования к возрасту компании у банка?", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-10", "text": "Есть ли у вас онлайн-подача заявки и с кем можно поговорить?", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-11", "text": "Ничего брать пока не собираюсь, объясните разницу между кредитами.", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-12", "text": "Как поменять телефон в личном кабинете?", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-13", "text": "Напиши рецепт супа, кредитами не интересуюсь.", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-14", "text": "Мне нужен прогноз погоды на завтра в Туле.", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-15", "text": "Посоветуйте фильм на выходные.", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-16", "text": "Подбор финансирования нужен, конкретной задачи пока нет.", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-17", "text": "Мы только зарегистрировали ООО, хотим узнать доступные варианты, цели ещё нет.", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-18", "text": "Сколько стоит обслуживание расчётного счёта, кредит не требуется?", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-19", "text": "Нужны деньги. Больше деталей сейчас нет, задайте вопросы.", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-20", "text": "Что такое эффективная ставка по бизнес-кредиту?", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-21", "text": "Подскажите контакты отделения для консультации.", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-22", "text": "Не хочу ни кредит на закупки, ни овердрафт. Расскажите, что ещё бывает.", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-23", "text": "Как банки оценивают финансовое состояние заёмщика?", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-24", "text": "Вы работаете с самозанятыми? Пока просто узнаю условия.", "label": "consultation", "suite": "single_intent"}
+{"id": "consultation-25", "text": "Думаю о финансировании, но не решил: оплачивать текущие счета или покупать помещение.", "label": "consultation", "suite": "single_intent"}
+{"id": "clarify-01", "text": "Нужен миллион на оборудование и ещё миллион на закупку товара, цели равнозначны.", "expected_clarification": true, "suite": "clarification"}
+{"id": "clarify-02", "text": "Хочу одновременно погасить кредит другого банка и построить новый цех.", "expected_clarification": true, "suite": "clarification"}
+{"id": "clarify-03", "text": "Или закупим сырьё, или подключим минус по счёту — ещё не выбрали.", "expected_clarification": true, "suite": "clarification"}
+{"id": "clarify-04", "text": "Нужен кредит для бизнеса, цель пока обсуждаем с партнёром.", "expected_clarification": true, "suite": "clarification"}
+{"id": "clarify-05", "text": "Хотим часть на зарплату, часть на новое здание. Что выбрать?", "expected_clarification": true, "suite": "clarification"}
+{"id": "clarify-06", "text": "Есть долг, но не скажу, кому и за что, нужны деньги его закрыть.", "expected_clarification": true, "suite": "clarification"}
+{"id": "clarify-07", "text": "Нужны деньги на машину: не решил, перепродать её или оставить фирме.", "expected_clarification": true, "suite": "clarification"}
+{"id": "clarify-08", "text": "Интересует финансирование, расскажу цель после разговора с директором.", "expected_clarification": true, "suite": "clarification"}
+{"id": "clarify-09", "text": "Нужен миллион на оборотку и миллион на покупку станка, приоритет одинаковый.", "expected_clarification": true, "suite": "clarification"}
+{"id": "clarify-10", "text": "Нужны деньги на развитие, пояснить пока не могу.", "expected_clarification": true, "suite": "clarification"}

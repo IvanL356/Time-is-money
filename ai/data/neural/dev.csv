@@ -1,0 +1,73 @@
+id,text,label,family,source
+4bbb695855a1b4e0,"Партнёры прислали большой заказ на форму: требуется оплатить ткань и фурнитуру, вернуть кредит планируем за десять месяцев.",working_capital,dev-working_capital-0,curated
+23df01bba07d0a92,"Весь оборот вложили в остатки, нужны деньги на следующую партию косметики для продажи.",working_capital,dev-working_capital-1,curated
+00ce363d59912eb1,Мы дистрибьютор: покупаем сварочные аппараты как товар. Их не собираемся использовать сами.,working_capital,dev-working_capital-2,curated
+5e72f691d8169196,"Долгосрочное оснащение не планируем, просим финансировать текущий закуп сырья.",working_capital,dev-working_capital-3,curated
+cf9872e512417753,Нужен кредит на несколько закупочных циклов в течение года. Минус к расчётному счёту не нужен.,working_capital,dev-working_capital-4,curated
+c6a268f4a4288fd0,Клиника арендует аппарат МРТ; хотим выкупить его для собственной работы.,investment,dev-investment-0,curated
+adac706b76f24a37,Увеличиваем мощность предприятия: строим дополнительный ангар и ставим в нём линию.,investment,dev-investment-1,curated
+5876c3e789f27d4e,"Для своей транспортной компании приобретаем тягачи, перепродавать их не будем.",investment,dev-investment-2,curated
+f0f5b336f1278d8e,Закупать товар не нужно. Нужны средства на строительство собственного торгового объекта.,investment,dev-investment-3,curated
+61c21aa245c386fe,"Старая печь изношена, будем покупать новую и работать на ней пять лет.",investment,dev-investment-4,curated
+f7ff2740e9e84ba2,"Клиент задержал перевод до вторника, а в понедельник платёж. Хочу платить сверх остатка счёта с автопогашением.",overdraft,dev-overdraft-0,curated
+b535842962293faf,Регулярно не хватает средств на РС на день-два. Можно дать разрешённый перерасход?,overdraft,dev-overdraft-1,curated
+1cbf977c72f2364a,Выручка идёт каждый день; нужна страховка платежей на случай краткого обнуления счёта.,overdraft,dev-overdraft-2,curated
+8cb8a0b3025ef2ed,"Длительный оборотный заём не нужен, нужен лимит к счёту до ближайших поступлений.",overdraft,dev-overdraft-3,curated
+941c0c1e7558b71e,Дайте возможность провести платёж при отрицательном балансе расчётного счёта.,overdraft,dev-overdraft-4,curated
+5734ca2742254b94,Два года назад купили печь в кредит. Теперь хотим закрыть тот договор кредитом с меньшей ставкой.,refinance,dev-refinance-0,curated
+2a9a01eefb989a1b,"Имеем остаток долга в стороннем банке, можно перенести именно эту задолженность к вам?",refinance,dev-refinance-1,curated
+6b18b4b1ddade64c,По трём займам разные даты платежей; хочу один новый заём для их полного погашения.,refinance,dev-refinance-2,curated
+a4283e8ab6323629,"Покупать новое помещение не собираемся, ищем замену дорогому кредиту за уже купленное.",refinance,dev-refinance-3,curated
+66ef976a4469b572,"Оборотку оформили год назад, теперь хотим перекредитоваться под меньший процент.",refinance,dev-refinance-4,curated
+a1ea8a4d0cc2a9a9,"Здравствуйте, какие сведения о компании потребуются для предварительного решения?",consultation,dev-consultation-0,curated
+e6b68c3ed8099648,"Хочу и выкупить недвижимость, и закрыть долг, и закупить товары. Как разделить задачи?",consultation,dev-consultation-1,curated
+381f3ca5e439437b,"Никакого нового кредита не нужно, хочу просто узнать график работы отделения.",consultation,dev-consultation-2,curated
+545927dcb035d59b,Выдаёте ли вы кредиты недавно зарегистрированным предпринимателям?,consultation,dev-consultation-3,curated
+3208b908f469c74e,"Объясните разницу между разрешённым минусом и обычным кредитом, решение ещё не принято.",consultation,dev-consultation-4,curated
+7792487bc5778802,Нужен заём физическому лицу на свадебное путешествие.,consultation,dev-consultation-5,curated
+8d776b453ca6a326,Купите мне билет на поезд и расскажите анекдот.,consultation,dev-consultation-6,curated
+36a7b43a9e184788,Хочу выбрать между рефинансированием и инвестиционным кредитом.,consultation,dev-consultation-7,curated
+0ee67df74765fb44,"Закупки не финансируем, станки не покупаем, долги не погашаем; пока интересуюсь общими условиями.",consultation,dev-consultation-8,curated
+c5292d8c6dac765c,Какую сумму вообще может получить мой бизнес?,consultation,dev-consultation-9,curated
+97b39d508f3b9289,мне бы полтора миллиона закрыть закуп перед сезоном чтобы товар не закончился,working_capital,historical-gold-wc-01,historical-development
+394ba598f37480b1,поставщик больше не даёт отсрочку а клиенты платят через 40 дней — чем закрыть эту дыру,working_capital,historical-gold-wc-02,historical-development
+1f0b35d91519eff2,хочу набрать партию на вб к чёрной пятнице примерно на 900к,working_capital,historical-gold-wc-03,historical-development
+853ca89ed35d6bcb,касса пустая потому что всё в товаре крутится можно ли взять короткие деньги под закуп,working_capital,historical-gold-wc-04,historical-development
+8d95ba81d3c90502,не станок и не ремонт — именно чтобы закупить сырьё и крутить оборот,working_capital,historical-gold-wc-05,historical-development
+2f2a5b7578b57267,зарплату и аренду пока товар едет из китая чем закрыть,working_capital,historical-gold-wc-06,historical-development
+13e87fa7198d172d,нужно увеличить склад косметики к лету без остановки продаж,working_capital,historical-gold-wc-07,historical-development
+b7102557667dabdd,крупный заказ есть предоплата маленькая сначала сам закупаю,working_capital,historical-gold-wc-08,historical-development
+3124f82440b93dbd,поставщик снял отсрочку надо закрыть партию на склад не кредит на станок,working_capital,historical-gold-wc-09,historical-development
+f14a54582095719a,на вб к распродаже закупаем коробки это товар не овердрафт на зарплату,working_capital,historical-gold-wc-10,historical-development
+12924c3dcd3fddd5,хотим вторую кофейню: ремонт стойка печь вывеска это на годы,investment,historical-gold-inv-01,historical-development
+a0a27d66a1b5b19b,покупаем автоклав и кресло в клинику окупаемость около трёх лет,investment,historical-gold-inv-02,historical-development
+7be130fef44c3fc0,не товар а капекс — линия фасовки и холодильная камера,investment,historical-gold-inv-03,historical-development
+c4c4e0e22343977c,открываем студию с нуля надо вложиться в отделку и мебель,investment,historical-gold-inv-04,historical-development
+ad16524f9f5b1911,франшизу берём входной взнос плюс ремонт точки,investment,historical-gold-inv-05,historical-development
+89403de4fdda3e1e,фургон с холодильником для развоза тортов на баланс,investment,historical-gold-inv-06,historical-development
+fcbdb2b8e7bf4376,модернизируем цех старый станок больше не тянет,investment,historical-gold-inv-07,historical-development
+a23fe7e10fcfc8db,делаем капитальный ремонт зала под проверку это вложения не оборот,investment,historical-gold-inv-08,historical-development
+e9c72999679ae258,в пятницу зарплата а эквайринг падает в понедельник можно ли уходить в минус по счёту,overdraft,historical-gold-ov-01,historical-development
+b2b9b78dc989aa85,мне не кредит на год а лимит к расчётке который сам закрывается с поступлений,overdraft,historical-gold-ov-02,historical-development
+33dade2fd6b72d2f,налоги завтра а деньги от клиентов послезавтра — короткий минус по р/с,overdraft,historical-gold-ov-03,historical-development
+2d1e714a6df209e5,подключите чтобы счёт мог уходить в небольшой минус на пару дней,overdraft,historical-gold-ov-04,historical-development
+01923583050ddf15,кассовые дыры на 3-5 дней каждый месяц не хочу каждый раз новый кредит,overdraft,historical-gold-ov-05,historical-development
+f0ee8a90832d64d4,лимит траншами к расчётному счёту под обороты,overdraft,historical-gold-ov-06,historical-development
+da8bfb4496def55b,нужно платить поставщику сегодня клиент кинет завтра это не закуп на сезон,overdraft,historical-gold-ov-07,historical-development
+8da6e6e0a977198e,овер к альфа-счёту как технический минус на зарплатный день,overdraft,historical-gold-ov-08,historical-development
+9f9b036ee13c04e2,в другом банке 27 процентов можно перетащить долг к вам дешевле,refinance,historical-gold-rf-01,historical-development
+09075bfdbdf700c7,осталось полтора миллиона по старому договору хочу новую ставку и один платёж,refinance,historical-gold-rf-02,historical-development
+2683cc02652be428,два кредита душат хочу склеить в один с меньшей переплатой,refinance,historical-gold-rf-03,historical-development
+d0c9174a60fdc5cd,не новый лимит а закрыть текущий чужой кредит вашим,refinance,historical-gold-rf-04,historical-development
+c73ffd494735f3a0,сейчас плачу в сбере дорого можно ли перекредитоваться без просрочки,refinance,historical-gold-rf-05,historical-development
+593533690e2eaeb2,мфо и банк одновременно хочу одним договором закрыть оба,refinance,historical-gold-rf-06,historical-development
+75c04378be77224c,ставку уронить по уже купленному оборудованию долг перенести,refinance,historical-gold-rf-07,historical-development
+726174fa83a8679b,действующий график не тянем нужен перенос в альфу не реструктуризация,refinance,historical-gold-rf-08,historical-development
+cdb2e2350f6c29ab,я вообще не понимаю чем овердрафт отличается от обычного кредита объясните,consultation,historical-gold-cs-01,historical-development
+1e26d5494eaba864,заявку пока не собирайте просто какие продукты есть для ип общепита,consultation,historical-gold-cs-02,historical-development
+1a4bd0da12b64326,подскажите с чего начать и какие документы вообще спрашивают,consultation,historical-gold-cs-03,historical-development
+4f2f20a0871bcafc,не выбирайте за меня покажите плюсы-минусы трёх вариантов,consultation,historical-gold-cs-04,historical-development
+29fd27400587205b,бизнес четыре месяца какие шансы в принципе это пока вопрос,consultation,historical-gold-cs-05,historical-development
+9bfef6b574451a48,можно калькулятор и сравнение с тиньком без оформления,consultation,historical-gold-cs-06,historical-development
+162a04a4c29efa40,работаете ли с моим оквэд и нужен ли залог в принципе,consultation,historical-gold-cs-07,historical-development
+fbef6f2765bc1ab5,хочу живого менеджера объяснить линейку я ещё думаю,consultation,historical-gold-cs-08,historical-development

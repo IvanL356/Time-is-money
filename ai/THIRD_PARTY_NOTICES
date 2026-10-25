@@ -1,0 +1,74 @@
+THIRD-PARTY COMPONENTS AND DATA
+Checked 2026-10-21. This notice does not replace licenses shipped with dependencies.
+
+MODEL AND TOKENIZER
+cointegrated/rubert-tiny2: https://huggingface.co/cointegrated/rubert-tiny2
+Upstream model-card license declaration is MIT, not Apache-2.0.
+The upstream repository had no standalone LICENSE file; declaration and standard
+MIT permission text are preserved under LICENSES/. No copyright attribution or
+additional grant has been invented.
+
+The project's classifier models/rubert-tiny2-v2 is a fine-tuned sequence classifier
+with 29,195,333 tensor parameters. Its immediate local baseline, training details
+and hashes are recorded in models/rubert-tiny2-v2/metrics.json. The baseline path
+is ../ml-credit-intent-transformer/models/rubert-tiny2-intent; the training code
+uses the RuBERT-tiny2 architecture/tokenizer. A complete independently verified
+provenance chain from every baseline tensor to an upstream release was not
+provided, and this package does not claim one. The original upstream README is
+preserved; review the baseline's provenance before redistribution beyond this
+hackathon. No separate project license for fine-tuned weights is invented here.
+
+LinearSVC checkpoint: models/intent_classifier.joblib, project-trained classifier.
+Training and evaluation examples in data/ are project-authored synthetic requests,
+not anonymized real bank customers. Historical gold was used during development;
+independent frozen evaluation and limitations are in data/evaluation/RESULTS.md.
+These datasets are not included in the minimal runtime image. No blanket license
+for independently authored project data/code is asserted by this notice.
+
+RUNTIME SOFTWARE
+Python 3.13 / official Docker Python slim-bookworm image: PSF License plus bundled
+Debian system package notices; https://www.python.org/psf/license/
+PyTorch 2.14.1 CPU: BSD-3-Clause and bundled third-party notices;
+https://github.com/pytorch/pytorch/blob/main/LICENSE
+Transformers 4.56.2: Apache-2.0; https://github.com/huggingface/transformers
+Safetensors 0.8.0 and Tokenizers: Apache-2.0; https://github.com/huggingface/safetensors
+Hugging Face Hub: Apache-2.0; https://github.com/huggingface/huggingface_hub
+scikit-learn: BSD-3-Clause; https://github.com/scikit-learn/scikit-learn
+NumPy / SciPy / pandas: BSD-3-Clause; https://numpy.org / https://scipy.org / https://pandas.pydata.org
+FastAPI / Pydantic / HTTPX: MIT; https://github.com/fastapi/fastapi / https://github.com/pydantic/pydantic / https://github.com/encode/httpx
+Uvicorn / Starlette: BSD-3-Clause; https://github.com/encode/uvicorn / https://github.com/encode/starlette
+Joblib: BSD-3-Clause; https://github.com/joblib/joblib
+Exact runtime versions, including transitive packages, are pinned in requirements-runtime.lock.
+Installed distributions retain their own .dist-info/license files in the image.
+
+SIMULATED INTEGRATION
+Deployment's optional demo API is a local, read-only contract fixture. Company,
+finance and product records in deployment/demo_data.json are synthetic. Product
+rates/names/limits are not verified bank tariffs, scoring or a credit approval.
+It is not the team's backend, a real banking integration, an account service or
+the full hackathon product. The AI-only compose file does not deploy frontend,
+real auth, signing, money disbursement or external account systems.
+
+NO CLOSED MODEL DEPENDENCY IN LOCAL MODE
+The packaged local mode uses the frozen encoder and deterministic intake/reply
+logic. It does not package Gemini, Google OAuth, CLIProxyAPI credentials or any
+LLM weights. Older optional OpenAI-compatible provider integration remains in
+source for compatibility but is not enabled by this deployment configuration.
+
+OPTIONAL PRODUCT ASSEMBLY
+The local-stack launcher exports pinned team backend/frontend commits, without
+relicensing them. The backend uses FastAPI, SQLAlchemy, Alembic, PyJWT, bcrypt
+and SQLite; upstream installed distributions retain their license notices.
+The HTTP gateway uses the official nginx Alpine image, pinned by digest in
+product_runtime/web.Dockerfile and compose.ai.yaml. nginx uses the 2-clause BSD
+license: https://nginx.org/LICENSE . Bundled Alpine packages keep their notices.
+The exported frontend contains Alfa Interface Sans / Styrene UI assets and bank
+branding inherited from the team's design reference. No license granting their
+public redistribution was provided; this notice does not grant such rights.
+Review these assets before distribution beyond the hackathon.
+
+Font Awesome Free 7.0.1: https://github.com/FortAwesome/Font-Awesome
+The launcher verifies the npm archive's pinned SHA512, exports CSS/webfonts
+into the generated product context and preserves package/LICENSE.txt. Icons:
+CC-BY-4.0; fonts: SIL OFL-1.1; code: MIT. This package is only fetched for the
+optional frontend assembly, not loaded by the classifier or included in AI image.

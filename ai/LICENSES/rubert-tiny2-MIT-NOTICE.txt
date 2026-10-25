@@ -1,0 +1,26 @@
+Upstream model: cointegrated/rubert-tiny2
+Primary source: https://huggingface.co/cointegrated/rubert-tiny2/raw/main/README.md
+Checked 2026-10-21: upstream model-card metadata declares license: mit.
+No standalone LICENSE file was present in the upstream repository tree at that date.
+No upstream copyright holder/year has been invented here.
+The model-card declaration is preserved in rubert-tiny2-MODEL-CARD.txt.
+
+Standard MIT permission text (https://spdx.org/licenses/MIT.html):
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

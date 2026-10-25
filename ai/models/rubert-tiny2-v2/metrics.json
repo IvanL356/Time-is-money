@@ -1,0 +1,331 @@
+{
+  "seed": 20261016,
+  "base_checkpoint": "../ml-credit-intent-transformer/models/rubert-tiny2-intent",
+  "base_weights_sha256": "1487e8c6a0891aa7d9f1f4342cc3fb47378761ec23832da09e7eec0aa2c59475",
+  "device": "mps",
+  "epochs": 8,
+  "batch_size": 32,
+  "lr": 1e-05,
+  "max_len": 128,
+  "n_train": 3075,
+  "n_dev": 72,
+  "labels": [
+    "working_capital",
+    "investment",
+    "overdraft",
+    "refinance",
+    "consultation"
+  ],
+  "selection": "development macro-F1, tie-break development NLL; no evaluation data accessed",
+  "baseline_dev": {
+    "accuracy": 0.8888888888888888,
+    "macro_f1": 0.8875742693186911,
+    "classification_report": {
+      "working_capital": {
+        "precision": 0.8571428571428571,
+        "recall": 0.8,
+        "f1-score": 0.8275862068965517,
+        "support": 15.0
+      },
+      "investment": {
+        "precision": 0.8571428571428571,
+        "recall": 0.9230769230769231,
+        "f1-score": 0.8888888888888888,
+        "support": 13.0
+      },
+      "overdraft": {
+        "precision": 0.9230769230769231,
+        "recall": 0.9230769230769231,
+        "f1-score": 0.9230769230769231,
+        "support": 13.0
+      },
+      "refinance": {
+        "precision": 0.8,
+        "recall": 0.9230769230769231,
+        "f1-score": 0.8571428571428571,
+        "support": 13.0
+      },
+      "consultation": {
+        "precision": 1.0,
+        "recall": 0.8888888888888888,
+        "f1-score": 0.9411764705882353,
+        "support": 18.0
+      },
+      "accuracy": 0.8888888888888888,
+      "macro avg": {
+        "precision": 0.8874725274725275,
+        "recall": 0.8916239316239316,
+        "f1-score": 0.8875742693186911,
+        "support": 72.0
+      },
+      "weighted avg": {
+        "precision": 0.8944444444444445,
+        "recall": 0.8888888888888888,
+        "f1-score": 0.8896303093395722,
+        "support": 72.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        12,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        12,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        12,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        12,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        1,
+        16
+      ]
+    ]
+  },
+  "dev": {
+    "accuracy": 0.9166666666666666,
+    "macro_f1": 0.9196190476190477,
+    "classification_report": {
+      "working_capital": {
+        "precision": 0.8666666666666667,
+        "recall": 0.8666666666666667,
+        "f1-score": 0.8666666666666667,
+        "support": 15.0
+      },
+      "investment": {
+        "precision": 0.8,
+        "recall": 0.9230769230769231,
+        "f1-score": 0.8571428571428571,
+        "support": 13.0
+      },
+      "overdraft": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 13.0
+      },
+      "refinance": {
+        "precision": 1.0,
+        "recall": 0.9230769230769231,
+        "f1-score": 0.96,
+        "support": 13.0
+      },
+      "consultation": {
+        "precision": 0.9411764705882353,
+        "recall": 0.8888888888888888,
+        "f1-score": 0.9142857142857143,
+        "support": 18.0
+      },
+      "accuracy": 0.9166666666666666,
+      "macro avg": {
+        "precision": 0.9215686274509804,
+        "recall": 0.9203418803418802,
+        "f1-score": 0.9196190476190477,
+        "support": 72.0
+      },
+      "weighted avg": {
+        "precision": 0.92140522875817,
+        "recall": 0.9166666666666666,
+        "f1-score": 0.9177777777777778,
+        "support": 72.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        13,
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        12,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        13,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        12,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        0,
+        16
+      ]
+    ]
+  },
+  "best_epoch": 5,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.46047104341712425,
+      "dev_macro_f1": 0.8725576384399915,
+      "dev_nll": 0.40234312415122986
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.36368985533714293,
+      "dev_macro_f1": 0.8881074481074481,
+      "dev_nll": 0.3480110168457031
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.3105943489704675,
+      "dev_macro_f1": 0.9015238095238095,
+      "dev_nll": 0.3122842609882355
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.2720153956636181,
+      "dev_macro_f1": 0.9196190476190477,
+      "dev_nll": 0.2781898081302643
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.24492732740514647,
+      "dev_macro_f1": 0.9196190476190477,
+      "dev_nll": 0.2637633681297302
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.23363301630427197,
+      "dev_macro_f1": 0.9175897914721445,
+      "dev_nll": 0.25381046533584595
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.22213178079302717,
+      "dev_macro_f1": 0.9175897914721445,
+      "dev_nll": 0.24994438886642456
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.21593617911745863,
+      "dev_macro_f1": 0.9175897914721445,
+      "dev_nll": 0.24818451702594757
+    }
+  ],
+  "data_manifest": {
+    "seed": 20261016,
+    "train_rows": 3075,
+    "dev_rows": 72,
+    "policy": "Curated scenario families disjoint. Historical gold is development only. Independent evaluation is sealed and never read by this script.",
+    "sha256": {
+      "dev.csv": "7e5043fa11c804a53dc95e6b600b51b6b69ea0ca280ae9e28f159c5faa29e885",
+      "train.csv": "2abb0c29993ab8475fdd0cc79f1e109c33ea2789beec9f9a9cc0407c200206e6"
+    }
+  },
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "4.56.2",
+    "sklearn": "1.7.2"
+  },
+  "weights_sha256": {
+    "model-00001-of-00002.safetensors": "f24a2356fce4952ad88dc9b3faf1da7ddddad7398a0372787928d7d174a67119",
+    "model-00002-of-00002.safetensors": "2f8a8e6d23e123ef4ae3c9ad6ba5a64f477a9a9e923bf5cc061526c071020d94"
+  },
+  "development_trials": [
+    {
+      "trial": 1,
+      "n_train": 2600,
+      "lr": 2e-05,
+      "epochs": 6,
+      "best_dev_macro_f1": 0.8756728640288151,
+      "reason_rejected": "Development macro-F1 below existing checkpoint; evaluation not read.",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.3531072260783269,
+          "dev_macro_f1": 0.8459666094554532,
+          "dev_nll": 0.4057895243167877
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.26027083965448233,
+          "dev_macro_f1": 0.861901694022351,
+          "dev_nll": 0.3764835596084595
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.20422945705743936,
+          "dev_macro_f1": 0.875258529465426,
+          "dev_nll": 0.35632815957069397
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.18437349200248718,
+          "dev_macro_f1": 0.875258529465426,
+          "dev_nll": 0.34954631328582764
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.17405887195697198,
+          "dev_macro_f1": 0.8756728640288151,
+          "dev_nll": 0.34965652227401733
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.16870088934898375,
+          "dev_macro_f1": 0.8741674876847292,
+          "dev_nll": 0.345542311668396
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "n_train": 3075,
+      "lr": 1e-05,
+      "epochs": 8,
+      "best_dev_macro_f1": 0.9196190476190477,
+      "reason_selected": "Best development macro-F1; evaluation not read."
+    }
+  ],
+  "trained_classifier_max_absolute_change": 0.004826245829463005,
+  "calibration": {
+    "temperature": 0.7245712793971093,
+    "confidence_threshold": 0.55,
+    "margin_threshold": 0.25,
+    "source": "data/neural/dev.csv only; historical gold treated as development",
+    "policy": "Maximum dev accepted-product coverage at >=95% accepted-product accuracy; minimum confidence .55 and margin .10. Raw intent is unchanged.",
+    "dev_nll_before": 0.2637633681297302,
+    "dev_nll_after": 0.2377324104309082,
+    "dev_accepted_products": 52,
+    "dev_accepted_product_accuracy": 0.9615384615384616,
+    "dev_product_coverage": 0.9454545454545454
+  }
+}

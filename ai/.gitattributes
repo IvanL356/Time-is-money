@@ -1,0 +1,4 @@
+# Preserve dataset hashes and tokenizer vocabulary exactly across checkouts.
+data/neural/*.csv -text whitespace=cr-at-eol
+models/rubert-tiny2-v2/vocab.txt -text -diff
+models/**/*.safetensors -text -diff

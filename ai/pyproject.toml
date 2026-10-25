@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "credit-intent"
+version = "0.1.0"
+description = "SME credit-intent classifier for the Alfa credit cabinet"
+requires-python = ">=3.11"
+dependencies = [
+  "scikit-learn==1.7.2",
+  "pandas==2.3.3",
+  "numpy==2.2.6",
+  "joblib==1.5.2",
+  "fastapi==0.118.0",
+  "uvicorn==0.37.0",
+  "httpx==0.28.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==8.4.2", "httpx==0.28.1"]
+neural = ["torch==2.14.1", "transformers==4.56.2", "safetensors==0.8.0"]
+
+[project.scripts]
+credit-intent-predict = "credit_intent.predict:main"
+credit-intent-serve = "credit_intent.app:main"
+credit-intent-train = "credit_intent.train:main"
+credit-intent-dataset = "credit_intent.dataset:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

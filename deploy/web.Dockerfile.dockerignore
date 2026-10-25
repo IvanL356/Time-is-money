@@ -1,0 +1,10 @@
+# BuildKit берёт этот файл вместо .dockerignore контекста (папки frontend/):
+# пакеты ставит npm ci внутри образа, локальные сборки и секреты в образ не попадают
+node_modules
+dist
+coverage
+.env.local
+.env.*.local
+.env.production
+.vscode
+*.tsbuildinfo

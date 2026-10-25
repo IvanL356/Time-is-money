@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.db
+*.db-journal
+data/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.idea/workspace.xml
+.idea/shelf/
+ml_exchange/

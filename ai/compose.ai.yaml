@@ -1,0 +1,53 @@
+# AI service only. This file is not the full banking product or frontend deployment.
+name: alfa-credit-local-ai
+services:
+  ai:
+    image: alfa-credit-ai:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      CREDIT_DIALOGUE_BACKEND: local
+      CREDIT_INTENT_BACKEND: transformer
+      CREDIT_INTENT_DEVICE: cpu
+      CREDIT_INTENT_THREADS: "2"
+      CREDIT_EXCHANGE_DB: /data/exchange.sqlite3
+      CREDIT_CATALOG_URL: "${CREDIT_CATALOG_URL:-}"
+      CREDIT_BACKEND_URL: "${CREDIT_BACKEND_URL:-}"
+      CREDIT_BACKEND_TOKEN: "${CREDIT_BACKEND_TOKEN:-}"
+      CREDIT_AI_API_KEY: "${CREDIT_AI_API_KEY:-}"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      DO_NOT_TRACK: "1"
+    volumes:
+      - exchange:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: "2.0"
+    mem_limit: 1536m
+    pids_limit: 128
+    networks: [local-ai]
+  gateway:
+    image: nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de
+    ports: ["127.0.0.1:${CREDIT_AI_PORT:-8089}:8089"]
+    volumes: ["./deployment/gateway.conf:/etc/nginx/conf.d/default.conf:ro"]
+    networks: [local-ai, ingress]
+    depends_on:
+      ai: {condition: service_healthy}
+    healthcheck:
+      test: [CMD-SHELL, "wget -q -O /dev/null http://127.0.0.1:8089/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 48m
+    cpus: "0.05"
+volumes:
+  exchange:
+networks:
+  local-ai:
+    internal: true
+  ingress:

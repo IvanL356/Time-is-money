@@ -1,0 +1,10 @@
+{
+  "seed": 20261016,
+  "train_rows": 3075,
+  "dev_rows": 72,
+  "policy": "Curated scenario families disjoint. Historical gold is development only. Independent evaluation is sealed and never read by this script.",
+  "sha256": {
+    "dev.csv": "7e5043fa11c804a53dc95e6b600b51b6b69ea0ca280ae9e28f159c5faa29e885",
+    "train.csv": "2abb0c29993ab8475fdd0cc79f1e109c33ea2789beec9f9a9cc0407c200206e6"
+  }
+}

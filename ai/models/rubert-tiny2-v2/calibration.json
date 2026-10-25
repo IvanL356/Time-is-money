@@ -1,0 +1,12 @@
+{
+  "temperature": 0.7245712793971093,
+  "confidence_threshold": 0.55,
+  "margin_threshold": 0.25,
+  "source": "data/neural/dev.csv only; historical gold treated as development",
+  "policy": "Maximum dev accepted-product coverage at >=95% accepted-product accuracy; minimum confidence .55 and margin .10. Raw intent is unchanged.",
+  "dev_nll_before": 0.2637633681297302,
+  "dev_nll_after": 0.2377324104309082,
+  "dev_accepted_products": 52,
+  "dev_accepted_product_accuracy": 0.9615384615384616,
+  "dev_product_coverage": 0.9454545454545454
+}

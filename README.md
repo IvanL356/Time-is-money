@@ -134,7 +134,13 @@ Preview поднимается на http://localhost:4173.
 <a id="api"></a>
 ## 🔌 API-контракт
 
-Фронт работает только с **чат-эндпоинтами** и **гостевой сессией**. Вся финансовая аналитика - клиентская (мок-данные из `src/data/profiles.ts`).
+Фронтенд интегрирован с реальным бэкендом по трем основным направлениям:
+1. **Дашборд:** `GET /api/companies` и `GET /api/companies/{id}/finances` (реальные данные).
+2. **Подбор кредита:** `POST /api/companies/{id}/recommendations` (реальный скоринг).
+3. **Чат:** `POST /assistant/*` (через гостевую сессию).
+
+> [!NOTE]
+> **Модуль заявок (applications), уведомлений и решений менеджера** работает на моках (подробнее в разделе "Mock-режим").
 
 ### Гостевая сессия (без авторизации)
 
@@ -262,78 +268,86 @@ Response 200:
 
 ```text
 alfa-credit-portal/
-├── public/                           # Статика
-│   ├── favicon.svg
-│   ├── og-image.png                  # OG PNG
-│   ├── robots.txt                    # Генерируется на prebuild
-│   └── sitemap.xml                   # Генерируется на prebuild
-├── scripts/
-│   └── generate-sitemap.mjs          # Sitemap + robots
+├── public/                           # Статика (favicon, og-image, sitemap, robots)
+├── scripts/                          # Скрипты генерации (sitemap)
+├── tests/                            # E2E тесты Playwright (happy-path.spec.ts)
 ├── src/
 │   ├── api/
 │   │   ├── assistant.ts              # HTTP-клиент чата + recovery
-│   │   ├── assistant.mock.ts         # Mock-сценарии
+│   │   ├── assistant.mock.ts         # Mock-сценарии чата
 │   │   ├── errors.ts                 # ApiError + типы + isRetryable
-│   │   └── http.ts                   # Axios instance (CSRF, /api proxy)
+│   │   └── http.ts                   # Axios instance (JWT, Idempotency-Key)
 │   ├── app/
 │   │   ├── App.vue                   # <RouterView />
 │   │   ├── layouts/
-│   │   │   └── DefaultLayout.vue     # Шапка с табами + outlet
+│   │   │   └── DefaultLayout.vue     # Умная шапка (зависит от роли) + уведомления
 │   │   └── router/
-│   │       └── index.ts              # Lazy-loaded routes
+│   │       └── index.ts              # Роутинг с защитой по ролям (Guards)
 │   ├── assets/
 │   │   └── fonts/                    # Alfa Interface Sans + Styrene UI
 │   ├── data/
-│   │   ├── profiles.ts               # PROFILES, SPHERES, STRATEGIES
-│   │   ├── products.ts               # PRODUCTS, RECOMMENDED_PRODUCTS
-│   │   └── index.ts
+│   │   ├── profiles.ts               # Мок-данные старых профилей
+│   │   └── products.ts               # Каталог продуктов
 │   ├── directives/
-│   │   └── pressEffect.ts            # Глобальный плагин пружин нажатия
+│   │   └── pressEffect.ts            # Плагин пружин нажатия кнопок
 │   ├── features/
+│   │   ├── application/
+│   │   │   └── FileUpload.vue        # Drag-and-Drop загрузка файлов
 │   │   ├── calculator/
 │   │   │   └── LoanCalculator.vue    # Аннуитетный + дифференцированный
 │   │   ├── chat/
-│   │   │   ├── ChatDetails.vue       # Bottom-sheet с payload
+│   │   │   ├── ChatDetails.vue       # Детали подбора (модалка)
 │   │   │   └── ChatWindow.vue        # Полный UI чата
 │   │   └── dashboard/
-│   │       ├── ForecastChart.vue     # Line + полоса прогноза
-│   │       ├── KpiCard.vue
+│   │       ├── ForecastChart.vue     # График прогноза
+│   │       ├── KpiCard.vue           # Карточки с NumberFlow
 │   │       ├── MonthlyChangesTable.vue
 │   │       ├── OffersGrid.vue
-│   │       ├── RevenueChart.vue      # Bar chart
+│   │       ├── RevenueChart.vue      # График выручки
 │   │       └── StrategiesSection.vue
 │   ├── lib/
 │   │   ├── calculations.ts           # Регрессия, скоринг, платежи
-│   │   ├── format.ts                 # formatRub, formatCompact, formatPercent
-│   │   └── index.ts
+│   │   └── format.ts                 # Форматирование чисел
 │   ├── pages/
-│   │   ├── assistant/
-│   │   │   └── AssistantPage.vue     # Лендинг + чат + калькулятор
+│   │   ├── analyst/
+│   │   │   └── AuditView.vue         # Журнал аудита
+│   │   ├── auth/
+│   │   │   └── LoginPage.vue         # Экран входа
 │   │   ├── cabinet/
-│   │   │   ├── CabinetPage.vue       # Обёртка + подтабы
-│   │   │   └── views/
-│   │   │       ├── DashboardView.vue
-│   │   │       └── ProductsView.vue
-│   │   └── not-found/
-│   │       └── NotFoundPage.vue
+│   │   │   ├── ApplicationView.vue   # Карточка заявки клиента
+│   │   │   ├── DashboardView.vue     # Дашборд с графиками
+│   │   │   └── ProductsView.vue      # Подбор кредита + чат
+│   │   ├── manager/
+│   │   │   ├── DecisionModal.vue     # Модалка решения менеджера
+│   │   │   ├── ManagerApplicationView.vue
+│   │   │   └── QueueView.vue         # Очередь заявок
+│   │   ├── not-found/
+│   │   │   └── NotFoundPage.vue
+│   │   └── shared/
+│   │       └── RulesView.vue         # Правила скоринга
 │   ├── seo/
-│   │   ├── config.ts                 # SITE_NAME, SITEMAP_ROUTES, PUBLIC_URL
-│   │   ├── schemas.ts                # Функции-строители JSON-LD
+│   │   ├── config.ts
+│   │   ├── schemas.ts
 │   │   ├── useJsonLd.ts
-│   │   ├── usePageMeta.ts
-│   │   └── index.ts
+│   │   └── usePageMeta.ts
 │   ├── stores/
-│   │   ├── cabinet.ts                # selectedProfileId + strategy
-│   │   └── chat.ts                   # Сообщения, статус, errorKind
+│   │   ├── application.ts            # Заявки + Mock-логика
+│   │   ├── auth.ts                   # JWT и роли
+│   │   ├── cabinet.ts                # Старый стор профилей
+│   │   ├── chat.ts                   # Стор чата
+│   │   ├── company.ts                # Список компаний из API
+│   │   ├── finances.ts               # Финансы из API с кешем
+│   │   ├── notification.ts           # Уведомления
+│   │   └── theme.ts                  # Темная/светлая тема
 │   ├── styles/
-│   │   ├── _base.scss                # Reset, типографика, .btn
-│   │   ├── _fonts.scss               # @font-face
-│   │   ├── _mixins.scss              # @forward variables + медиа-миксины
-│   │   ├── _variables.scss           # Токены (цвета, шрифты, брейкпоинты)
-│   │   └── main.scss                 # Точка входа
+│   │   ├── _base.scss
+│   │   ├── _fonts.scss
+│   │   ├── _mixins.scss
+│   │   ├── _variables.scss
+│   │   └── main.scss
 │   ├── types/
-│   │   ├── chat.ts                   # ChatMessage, AssistantMessagePayload
-│   │   └── company.ts                # CompanyProfile, CreditOffer, ForecastPoint
+│   │   ├── chat.ts
+│   │   └── company.ts
 │   ├── env.d.ts
 │   └── main.ts
 ├── .env.example
@@ -341,9 +355,14 @@ alfa-credit-portal/
 ├── .prettierrc.json
 ├── index.html
 ├── package.json
-├── tsconfig.json / tsconfig.app.json / tsconfig.node.json
+├── playwright.config.ts              # Конфиг E2E тестов
+├── tsconfig.json
 ├── vite.config.ts
 ├── vitest.config.ts
+├── ARCHITECTURE.md
+├── BACKEND_TASKS.md                  # Задачи для бэкенд-разработчика
+├── BACKLOG.md
+├── OPERATIONS.md
 └── README.md
 ```
 
@@ -512,6 +531,10 @@ VITE_PUBLIC_URL=http://localhost:5173
 - [x] **Чат**: восстановление после 401, retry, офлайн-детект, errorKind + hint, bottom-sheet «Детали подбора», авто-скролл, стрелка вниз со счётчиком новых, пружинная физика кнопок
 - [x] **Смена компании** - пересоздаёт чат с правильным `company_id`
 - [x] **Mock-режим** со сценариями + спец-команды для тестирования ошибок
+- [x] **Авторизация и роли**: Защита роутов (Guards), разделение на Клиента, Менеджера и Аналитика.
+- [x] **Кабинет Менеджера**: Очередь заявок, карточка риска, модалка принятия решения.
+- [x] **Кабинет Аналитика**: Журнал аудита с проверкой хешей.
+- [x] **Заявки**: Полный цикл (черновик -> отправка -> оффер -> подписание) на моках.
 
 ### Качество
 - [x] Vitest: 52+ теста, 99% математики, 100% форматирования, 100% chat store

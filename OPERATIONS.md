@@ -37,6 +37,7 @@
 
 - **Node.js** 20.19+ или 22.12+
 - **npm** 10+
+- **Playwright** (браузеры устанавливаются командой `npx playwright install`).
 
 <a id="local"></a>
 ## Локальная разработка
@@ -574,6 +575,9 @@ jobs:
 - [ ] Проверил `/foo` - 404-страница
 - [ ] Мобильная вёрстка (DevTools device mode, iPhone SE)
 - [ ] `npx playwright test` - E2E тесты пройдены
+- [ ] Войти под `client@test.com` - видит дашборд и продукты.
+- [ ] Войти под `manager@test.com` - видит очередь заявок.
+- [ ] Войти под `analyst@test.com` - видит журнал аудита.
 
 ### После деплоя
 

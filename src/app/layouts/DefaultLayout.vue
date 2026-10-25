@@ -44,7 +44,7 @@
                             <i class="fa-regular fa-bell" aria-hidden="true" />
                             <span v-if="notifications.unreadCount > 0" class="notifications-badge">{{
                                 notifications.unreadCount
-                                }}</span>
+                            }}</span>
                         </button>
 
                         <div v-if="showNotifications" class="notifications-dropdown" @click.stop>
@@ -360,7 +360,7 @@ function toggleNotifications() {
 }
 
 .notification-item.is-unread {
-    background: #fff8ec;
+    background: var(--color-warn-soft);
 }
 
 .notification-title {

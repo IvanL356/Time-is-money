@@ -25,7 +25,9 @@
                     <div class="risk-grid">
                         <div class="risk-score">
                             <span class="risk-score__label">Скоринг</span>
-                            <span class="risk-score__value">{{ mockRisk.score }}</span>
+                            <span class="risk-score__value">
+                                <NumberFlow :value="mockRisk.score" locales="ru-RU" />
+                            </span>
                             <span class="risk-badge" :class="`risk--${mockRisk.grade}`">{{ mockRisk.grade }}</span>
                         </div>
                         <div class="risk-factors">
@@ -82,6 +84,7 @@ import { useApplicationStore } from '@/stores/application'
 import { formatRub } from '@/lib/format'
 import { usePageMeta } from '@/seo/usePageMeta'
 import DecisionModal from '@/pages/manager/DecisionModal.vue'
+import NumberFlow from '@number-flow/vue'
 
 const route = useRoute()
 const app = useApplicationStore()

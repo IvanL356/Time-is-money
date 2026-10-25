@@ -172,7 +172,7 @@ function loadColor(payment: number): string {
         padding: 2px 8px;
         border-radius: 4px;
         background: var(--color-ink);
-        color: #fff;
+        color: var(--color-bg-surface); 
     }
 }
 

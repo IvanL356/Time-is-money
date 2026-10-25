@@ -178,21 +178,21 @@ small {
     color: var(--color-ink-soft);
 }
 
-.alert {
-    padding: 16px;
-    border-radius: var(--radius-md);
-    font-size: 14px;
+.alert { 
+    padding: 16px; 
+    border-radius: var(--radius-md); 
+    font-size: 14px; 
 }
 
-.alert--success {
-    background: #e8f5e9;
-    color: #1f9d55;
-    border: 1px solid #c8e6c9;
+.alert--success { 
+    background: var(--color-positive-soft); 
+    color: var(--color-positive); 
+    border: 1px solid var(--color-positive);
 }
 
-.alert--error {
-    background: #ffebee;
-    color: #b91c1c;
-    border: 1px solid #ffcdd2;
+.alert--error { 
+    background: var(--color-negative-soft); 
+    color: var(--color-negative); 
+    border: 1px solid var(--color-negative);
 }
 </style>

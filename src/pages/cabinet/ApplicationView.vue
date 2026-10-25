@@ -421,7 +421,7 @@ function formatDate(iso: string | null) {
 
 .offer-card {
     border-color: var(--color-positive);
-    background: #f8fdfa;
+    background: var(--color-positive-soft);
 }
 
 .offer-grid {

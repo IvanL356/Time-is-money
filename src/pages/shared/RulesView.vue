@@ -9,72 +9,40 @@
             <button class="tab" :class="{ 'tab--active': activeTab === 'scoring' }" @click="activeTab = 'scoring'">
                 Скоринг
             </button>
-            <button class="tab" :class="{ 'tab--active': activeTab === 'policy' }" @click="activeTab = 'policy'">
+            <button class="tab" :class="{ 'tab--active': activeTab === 'credit_policy' }"
+                @click="activeTab = 'credit_policy'">
                 Кредитная политика
             </button>
         </div>
 
-        <div class="card rules-card">
+        <div class="card rules-card" v-if="currentRule">
             <div class="rules-meta">
-                <div><span>Версия:</span> <b>v1.4.2</b></div>
-                <div><span>SHA-256:</span> <code class="mono">8f4a2b1c9d0e...3a7b</code></div>
+                <div><span>Версия:</span> <b>{{ currentRule.version }}</b></div>
+                <div><span>SHA-256:</span> <code class="mono">{{ currentRule.sha256.slice(0, 16) }}...</code></div>
             </div>
 
-            <pre class="rules-text mono" v-if="activeTab === 'scoring'">
-# Scoring Rules v1.4.2
-# Минимальные требования к заемщику
-[min_requirements]
-business_age_months = 12
-min_revenue_rub = 500000
-max_debt_burden = 0.5
-
-# Веса факторов (сумма = 100)
-[weights]
-credit_history = 30
-debt_burden = 25
-financial_performance = 25
-business_age = 10
-collateral = 10
-
-# Стоп-факторы
-[stop_factors]
-current_overdue_days = 30
-bankruptcy = true
-liquidating = true
-      </pre>
-
-            <pre class="rules-text mono" v-else>
-# Credit Policy v1.4.2
-# Границы продуктов
-[products.working_capital]
-max_amount_rub = 30000000
-max_term_months = 36
-rate_range = [14.5, 24.0]
-
-[products.investment]
-max_amount_rub = 100000000
-max_term_months = 60
-rate_range = [13.0, 22.0]
-      </pre>
+            <pre class="rules-text mono">{{ currentRule.content }}</pre>
         </div>
+        <div v-else class="card state-msg">Загрузка правил...</div>
     </section>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { usePageMeta } from '@/seo/usePageMeta'
-import { useRoute } from 'vue-router'
+import { ref, computed, onMounted } from 'vue'
+import { useAuditStore } from '@/stores/audit'
 
-const route = useRoute()
+const auditStore = useAuditStore()
+const activeTab = ref<'scoring' | 'credit_policy'>('scoring')
 
-usePageMeta({
-    title: 'Действующие правила',
-    description: 'Версии правил скоринга и кредитной политики банка.',
-    path: route.path,
-    noindex: true,
+onMounted(() => {
+    if (auditStore.rules.length === 0) {
+        auditStore.fetchRules()
+    }
 })
 
-const activeTab = ref<'scoring' | 'policy'>('scoring')
+const currentRule = computed(() => {
+    return auditStore.rules.find(r => r.kind === activeTab.value)
+})
 </script>
 
 <style scoped lang="scss">

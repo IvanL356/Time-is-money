@@ -9,10 +9,10 @@
                     <b>{{ app.currentApplication.status.title }}</b>
                 </p>
             </div>
-            <div class="manager-app__actions" v-if="app.currentApplication.actions.includes('take')">
+            <div class="manager-app__actions" v-if="app.currentApplication.actions?.includes('take')">
                 <button class="btn btn--primary" @click="takeApp">Взять в работу</button>
             </div>
-            <div class="manager-app__actions" v-else-if="isAssigned">
+            <div class="manager-app__actions" v-else-if="app.currentApplication.actions?.includes('approve')">
                 <button class="btn btn--primary" @click="showDecisionModal = true">Принять решение</button>
             </div>
         </header>
@@ -20,20 +20,30 @@
         <div class="manager-app__layout">
             <div class="manager-app__main">
 
-                <div class="card" v-if="mockRisk">
+                <div class="card" v-if="app.currentApplication.risk">
                     <h2 class="card__title">Оценка риска</h2>
                     <div class="risk-grid">
                         <div class="risk-score">
                             <span class="risk-score__label">Скоринг</span>
                             <span class="risk-score__value">
-                                <NumberFlow :value="mockRisk.score" locales="ru-RU" />
+                                <NumberFlow :value="app.currentApplication.risk.score" locales="ru-RU" />
                             </span>
-                            <span class="risk-badge" :class="`risk--${mockRisk.grade}`">{{ mockRisk.grade }}</span>
+                            <span class="risk-badge" :class="`risk--${app.currentApplication.risk.grade}`">{{
+                                app.currentApplication.risk.grade }}</span>
+                            <span v-if="app.currentApplication.risk.is_partial" class="risk-partial">По неполным
+                                данным</span>
                         </div>
                         <div class="risk-factors">
-                            <div v-for="f in mockRisk.factors" :key="f.code" class="risk-factor">
-                                <span>{{ f.title }}</span>
-                                <b :class="f.impact === 'positive' ? 'text-pos' : 'text-neg'">{{ f.value }}</b>
+                            <div v-for="f in app.currentApplication.risk.factors" :key="f.code" class="risk-factor">
+                                <div style="display: flex; flex-direction: column; gap: 2px;">
+                                    <span>{{ f.title }}</span>
+                                    <small style="color: var(--color-ink-soft); font-size: 11px;">{{ f.explanation
+                                        }}</small>
+                                </div>
+                                <b
+                                    :class="f.impact === 'positive' ? 'text-pos' : f.impact === 'negative' ? 'text-neg' : ''">
+                                    {{ f.points > 0 ? '+' : '' }}{{ f.points }}
+                                </b>
                             </div>
                         </div>
                     </div>
@@ -44,7 +54,7 @@
                     <ul class="details-list">
                         <li><span>Цель</span> <b>{{ app.currentApplication.purpose_title }}</b></li>
                         <li><span>Залог</span> <b>{{ app.currentApplication.has_collateral ? 'Да' : 'Нет' }}</b></li>
-                        <li><span>Дата подачи</span> <b>{{ formatDate(app.currentApplication.created_at) }}</b></li>
+                        <li><span>Дата подачи</span> <b>{{ formatDateTime(app.currentApplication.submitted_at) }}</b></li>
                     </ul>
                 </div>
             </div>
@@ -53,18 +63,15 @@
                 <div class="card">
                     <h2 class="card__title">История</h2>
                     <div class="timeline">
-                        <div class="timeline-item">
+                        <div v-for="event in app.currentApplication.history" :key="event.id" class="timeline-item">
                             <div class="timeline-dot"></div>
                             <div class="timeline-content">
-                                <p><b>Заявка создана</b></p>
-                                <small>{{ formatDate(app.currentApplication.created_at) }}</small>
-                            </div>
-                        </div>
-                        <div class="timeline-item">
-                            <div class="timeline-dot"></div>
-                            <div class="timeline-content">
-                                <p><b>Отправлена в банк</b></p>
-                                <small>Клиентом</small>
+                                <p><b>{{ event.action_title }}</b></p>
+                                <small>{{ formatDateTime(event.at) }} · {{ event.actor_title }}</small>
+                                <p v-if="event.comment"
+                                    style="font-size: 12px; color: var(--color-ink-soft); margin-top: 4px;">
+                                    «{{ event.comment }}»
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -78,10 +85,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useApplicationStore } from '@/stores/application'
-import { formatRub } from '@/lib/format'
+import { formatRub, formatDate, formatDateTime } from '@/lib/format'
 import { usePageMeta } from '@/seo/usePageMeta'
 import DecisionModal from '@/pages/manager/DecisionModal.vue'
 import NumberFlow from '@number-flow/vue'
@@ -97,36 +104,14 @@ usePageMeta({
     noindex: true,
 })
 
-const isAssigned = computed(() => {
-    return app.currentApplication?.actions?.includes('approve')
-})
-
-const mockRisk = computed(() => {
-    if (!app.currentApplication || app.currentApplication.status.code === 'draft') return null
-    return {
-        score: 720,
-        grade: 'B',
-        factors: [
-            { code: 'age', title: 'Возраст бизнеса', value: '64 мес.', impact: 'positive' },
-            { code: 'debt', title: 'Долговая нагрузка', value: '35%', impact: 'neutral' },
-            { code: 'credit', title: 'Кредитная история', value: 'Есть просрочки', impact: 'negative' }
-        ]
-    }
-})
-
 onMounted(() => {
     const id = route.params.id as string
-    app.fetchApplication(id)
+    app.fetchBankApplication(id)
 })
 
 async function takeApp() {
     const id = route.params.id as string
     await app.takeApplication(id)
-}
-
-function formatDate(iso: string | null) {
-    if (!iso) return '—'
-    return new Date(iso).toLocaleDateString('ru-RU')
 }
 </script>
 
@@ -341,5 +326,13 @@ function formatDate(iso: string | null) {
 .timeline-content small {
     color: var(--color-ink-soft);
     font-size: 12px;
+}
+
+.risk-partial {
+    font-size: 9px;
+    color: var(--color-warn);
+    margin-top: 6px;
+    text-align: center;
+    line-height: 1.2;
 }
 </style>

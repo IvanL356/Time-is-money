@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import axios from 'axios'
+import { http } from '@/api/http'
 
 export interface RecommendationItem {
     product: {
@@ -34,8 +34,6 @@ export interface RecommendationResult {
     rejected: { product_id: string; name: string; reasons: string[] }[]
 }
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api'
-
 export const useRecommendationsStore = defineStore('recommendations', () => {
     const result = ref<RecommendationResult | null>(null)
     const loading = ref(false)
@@ -51,8 +49,8 @@ export const useRecommendationsStore = defineStore('recommendations', () => {
         loading.value = true
         error.value = null
         try {
-            const { data } = await axios.post<RecommendationResult>(
-                `${API_BASE}/companies/${companyRef}/recommendations`,
+            const { data } = await http.post<RecommendationResult>(
+                `/companies/${companyRef}/recommendations`,
                 { amount, term_months, purpose, has_collateral }
             )
             result.value = data

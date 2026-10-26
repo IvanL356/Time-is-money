@@ -37,6 +37,7 @@ export interface CreditProduct {
 export interface CreditOffer extends CreditProduct {
     amount: number
     pay: number
+    reasons?: string[]
 }
 
 export interface ForecastPoint {

@@ -39,23 +39,20 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted } from 'vue'
 import { useApplicationStore } from '@/stores/application'
 import { formatRub } from '@/lib/format'
 import { useRouter } from 'vue-router'
-import { usePageMeta } from '@/seo/usePageMeta'
-
-usePageMeta({
-  title: 'Очередь заявок',
-  description: 'Заявки, требующие ручной проверки менеджером банка.',
-  path: '/manager/queue',
-  noindex: true,
-})
 
 const app = useApplicationStore()
 const router = useRouter()
 
+onMounted(() => {
+    app.fetchQueue()
+})
+
 function openApplication(item: any) {
-  router.push({ name: 'manager.application', params: { id: item.id } })
+    router.push({ name: 'manager.application', params: { id: item.id } })
 }
 </script>
 

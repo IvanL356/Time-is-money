@@ -9,7 +9,10 @@
         </header>
 
         <div class="products-view__layout">
-            <div class="products-view__main">
+            <div class="products-view__main" :class="{ 'is-switching': financesStore.loading }">
+
+                <StrategiesSection v-if="analysisMock" :analysis="analysisMock" :selected="effectiveStrategy"
+                    @select="cabinetStore.setStrategy" @undecided="onUndecided" />
 
                 <div class="card">
                     <h2 class="card__title">Параметры подбора</h2>
@@ -33,10 +36,6 @@
                                     <option value="refinancing">Рефинансирование</option>
                                 </select>
                             </label>
-                            <label class="form__checkbox">
-                                <input v-model="form.has_collateral" type="checkbox" />
-                                <span>Есть залог</span>
-                            </label>
                         </div>
 
                         <button type="submit" class="btn btn--primary btn--block" :disabled="recs.loading">
@@ -46,11 +45,15 @@
                     </form>
                 </div>
 
-                <div class="card" v-if="mappedOffers.length > 0 && analysisMock">
+                <div class="card" v-if="recs.result && analysisMock">
                     <h2 class="card__title">Предодобренные кредиты</h2>
                     <p class="card__sub">Условия рассчитаны по вашей финансовой отчётности</p>
-                    <OffersGrid :offers="mappedOffers" :analysis="analysisMock" :selected-strategy="'balance'"
-                        :recommended-id="mappedOffers[0]?.id" @calc="onOfferCalc" @apply="onOfferApply" />
+
+                    <div class="offers-wrapper" :class="{ 'is-loading': recs.loading }">
+                        <OffersGrid :offers="mappedOffers" :analysis="analysisMock"
+                            :selected-strategy="effectiveStrategy" :recommended-id="recommendedProductId"
+                            @calc="onOfferCalc" @apply="onOfferApply" />
+                    </div>
                 </div>
                 <div v-else-if="!recs.loading && recs.result && recs.result.items.length === 0" class="card">
                     <p class="state-msg">К сожалению, по вашим параметрам ничего не найдено.</p>
@@ -61,32 +64,49 @@
                     <p class="card__sub">Подберите параметры и обсудите их с ассистентом</p>
                     <LoanCalculator ref="calculatorComponent" :avg-profit="analysisMock?.averageProfit || 0"
                         :default-amount="form.amount" :default-term="form.term_months"
-                        :default-rate="mappedOffers[0]?.rate || 18.5" @apply="onCalcApply" />
+                        :default-rate="mappedOffers[0]?.rate || 18.5" @apply="onCalcApply" @update="onCalcUpdate" />
+                </div>
+
+                <div v-if="analysisMock" class="charts-section">
+                    <CreditProfileRadar :amount="calcState.amount" :term="calcState.term" :rate="calcState.rate"
+                        :monthly-payment="calcState.monthlyPayment" :avg-profit="analysisMock.averageProfit"
+                        :avg-revenue="analysisMock.averageRevenue" />
+                    <CreditTornado :amount="calcState.amount" :term="calcState.term"
+                        :monthly-payment="calcState.monthlyPayment" :avg-profit="analysisMock.averageProfit"
+                        :avg-revenue="analysisMock.averageRevenue" />
                 </div>
             </div>
 
-            <ChatWindow ref="chatRef" class="products-view__chat" title="ИИ-помощник"
-                placeholder="На что нужны средства?"
-                context-text="Данные компании из кабинета не отправляются автоматически." :chips="quickQuestions"
-                :company-id="companyStore.currentCompany?.id" :greeting="greeting" />
+            <ChatWindow ref="chatRef" class="products-view__chat" title="ИИ-помощник Виктор"
+                placeholder="Спросите про кредит, стратегию, прогноз..."
+                context-text="Данные компании из кабинета не отправляются автоматически."
+                :chips="['Помоги выбрать стратегию', 'Объясни стратегию']" :company-id="companyStore.currentCompany?.id"
+                :greeting="greeting" @change-conditions="onChatChangeConditions"
+                @submit-application="onChatSubmitApplication" />
         </div>
     </section>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useCompanyStore } from '@/stores/company'
+import { useCabinetStore } from '@/stores/cabinet'
 import { useRecommendationsStore } from '@/stores/recommendations'
 import { useFinancesStore } from '@/stores/finances'
+import { STRATEGY_TO_PRODUCT } from '@/data/products'
 import { useChatStore } from '@/stores/chat'
 import { formatRub, pluralizeMonths } from '@/lib/format'
-import type { CreditOffer, ProfileAnalysis } from '@/types/company'
 import { useRouter } from 'vue-router'
 import { useApplicationStore } from '@/stores/application'
+import { usePageMeta } from '@/seo/usePageMeta'
+import type { CreditOffer, ProfileAnalysis } from '@/types/company'
 import OffersGrid from '@/features/dashboard/OffersGrid.vue'
 import LoanCalculator from '@/features/calculator/LoanCalculator.vue'
 import ChatWindow from '@/features/chat/ChatWindow.vue'
-import { usePageMeta } from '@/seo/usePageMeta'
+import StrategiesSection from '@/features/dashboard/StrategiesSection.vue'
+import CreditProfileRadar from '@/features/dashboard/CreditProfileRadar.vue'
+import CreditTornado from '@/features/dashboard/CreditTornado.vue'
 
 usePageMeta({
     title: 'Подбор кредита',
@@ -95,6 +115,9 @@ usePageMeta({
 })
 
 const companyStore = useCompanyStore()
+const cabinetStore = useCabinetStore()
+const { effectiveStrategy } = storeToRefs(cabinetStore)
+
 const recs = useRecommendationsStore()
 const financesStore = useFinancesStore()
 const chat = useChatStore()
@@ -105,11 +128,27 @@ const chatRef = ref<InstanceType<typeof ChatWindow> | null>(null)
 const calcRef = ref<HTMLElement | null>(null)
 const calculatorComponent = ref<InstanceType<typeof LoanCalculator> | null>(null)
 
+const recommendedProductId = computed(() => STRATEGY_TO_PRODUCT[effectiveStrategy.value])
+
+function onCalcUpdate(payload: any) {
+    calcState.amount = payload.amount
+    calcState.term = payload.term
+    calcState.rate = payload.rate
+    calcState.monthlyPayment = payload.monthlyPayment
+}
+
 const form = reactive({
     amount: 1500000,
     term_months: 24,
     purpose: 'working_capital',
     has_collateral: false,
+})
+
+const calcState = reactive({
+    amount: form.amount,
+    term: form.term_months,
+    rate: 18.5,
+    monthlyPayment: 0,
 })
 
 const greeting = 'Помогу разобраться с кредитом. Расскажите, на что нужны средства — подскажу подходящий продукт.'
@@ -131,25 +170,49 @@ const analysisMock = computed<ProfileAnalysis | null>(() => {
 
 const mappedOffers = computed<CreditOffer[]>(() => {
     if (!recs.result) return []
-    return recs.result.items.map((item) => ({
-        id: item.product.slug,
-        name: item.product.name,
-        icon: 'fa-building',
-        rate: item.estimated_rate,
-        term: form.term_months,
-        revenueMultiple: 0,
-        paymentCapacityShare: 0,
-        tags: ['balance'],
-        desc: item.product.description,
-        amount: form.amount,
-        pay: item.monthly_payment,
-    }))
+
+    const reqAmount = recs.result.request.amount
+    const reqTerm = recs.result.request.term_months
+
+    return recs.result.items.map((item) => {
+        let icon = 'fa-building'
+        let tags: string[] = []
+
+        if (item.product.slug === 'working' || item.product.slug === 'working-capital') {
+            icon = 'fa-arrows-rotate'
+            tags = ['plus']
+        } else if (item.product.slug === 'express') {
+            icon = 'fa-bolt'
+            tags = ['balance']
+        } else if (item.product.slug === 'lgot' || item.product.slug === 'invest') {
+            icon = 'fa-chart-line'
+            tags = ['growth']
+        } else if (item.product.slug === 'leasing') {
+            icon = 'fa-gears'
+            tags = ['growth']
+        }
+
+        return {
+            id: item.product.slug,
+            name: item.product.name,
+            icon,
+            rate: item.estimated_rate,
+            term: reqTerm,
+            revenueMultiple: 0,
+            paymentCapacityShare: 0,
+            tags,
+            desc: item.product.description,
+            amount: reqAmount,
+            pay: item.monthly_payment,
+            reasons: item.reasons
+        } as CreditOffer & { reasons: string[] }
+    })
 })
 
 async function onSubmit() {
     if (!companyStore.currentCompany) return
     await recs.fetchRecommendations(
-        companyStore.currentCompany.slug,
+        companyStore.currentCompany.id,
         form.amount,
         form.term_months,
         form.purpose,
@@ -162,18 +225,23 @@ function onOfferCalc(offer: CreditOffer) {
     calcRef.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 }
 
+function onUndecided() {
+    const msg = 'Помоги выбрать стратегию'
+    void chatRef.value?.sendMessage(msg)
+    void chat.send(msg)
+    document.querySelector('.products-view__chat')?.scrollIntoView({ behavior: 'smooth' })
+}
+
 async function onOfferApply(offer: CreditOffer) {
     if (!companyStore.currentCompany) return
-
     try {
-        const newApp = await appStore.createApplication(companyStore.currentCompany.slug, {
+        const newApp = await appStore.createApplication(companyStore.currentCompany.id, {
             product_slug: offer.id,
             amount: form.amount,
             term_months: form.term_months,
             purpose: form.purpose,
             has_collateral: form.has_collateral,
         })
-
         router.push({ name: 'client.application', params: { id: newApp.id } })
     } catch (e) {
     }
@@ -185,12 +253,50 @@ function onCalcApply(payload: { amount: number; term: number; rate: number; paym
     void chat.send(text)
 }
 
+function onChatChangeConditions() {
+    const payload = chat.payload
+    if (payload && payload.extracted) {
+        const ext = payload.extracted
+        if (ext.amount) form.amount = Number(ext.amount)
+        if (ext.term_months) form.term_months = Number(ext.term_months)
+
+        const bestRate = mappedOffers.value[0]?.rate || 18.5
+
+        calculatorComponent.value?.applyPreset({
+            amount: form.amount,
+            term: form.term_months,
+            rate: bestRate
+        })
+
+        calcRef.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+}
+
+async function onChatSubmitApplication() {
+    if (!companyStore.currentCompany) return
+    try {
+        const text = `Отправить заявку на рассмотрение: ${form.amount} ₽ на ${form.term_months} месяцев`
+        void chat.send(text)
+
+        const newApp = await appStore.createApplication(companyStore.currentCompany.id, {
+            product_slug: mappedOffers.value[0]?.id || 'working-capital',
+            amount: form.amount,
+            term_months: form.term_months,
+            purpose: form.purpose,
+            has_collateral: false,
+        })
+        router.push({ name: 'client.application', params: { id: newApp.id } })
+    } catch (e) {
+        console.error('Ошибка создания заявки', e)
+    }
+}
+
 onMounted(async () => {
     if (companyStore.companies.length === 0) {
         await companyStore.fetchCompanies()
     }
     if (companyStore.currentCompany) {
-        await financesStore.fetchFinances(companyStore.currentCompany.slug)
+        await financesStore.fetchFinances(companyStore.currentCompany.id)
     }
 })
 
@@ -198,7 +304,7 @@ watch(
     () => companyStore.currentCompany?.id,
     (newId) => {
         if (newId && companyStore.currentCompany) {
-            financesStore.fetchFinances(companyStore.currentCompany.slug)
+            financesStore.fetchFinances(companyStore.currentCompany.id)
         }
     }
 )
@@ -263,6 +369,13 @@ watch(
     display: flex;
     flex-direction: column;
     gap: 16px;
+    transition: opacity 0.3s ease;
+
+    &.is-switching {
+        opacity: 0.4;
+        pointer-events: none;
+        filter: grayscale(40%);
+    }
 }
 
 .products-view__chat {
@@ -339,15 +452,6 @@ watch(
     }
 }
 
-.form__checkbox {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    cursor: pointer;
-    margin-top: 8px;
-}
-
 .form__error {
     padding: 10px;
     background: var(--color-negative-soft);
@@ -360,5 +464,21 @@ watch(
     padding: 20px;
     text-align: center;
     color: var(--color-ink-soft);
+}
+
+.offers-wrapper {
+    position: relative;
+    transition: opacity 0.3s ease;
+
+    &.is-loading {
+        opacity: 0.4;
+        pointer-events: none;
+    }
+}
+
+.charts-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }
 </style>

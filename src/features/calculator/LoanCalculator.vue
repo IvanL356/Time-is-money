@@ -28,12 +28,12 @@
                 <div class="calc__label-row">
                     <span>Процентная ставка</span>
                     <b>
-                        <NumberFlow :value="rate" locales="ru-RU"
+                        <NumberFlow :value="rate / 100" locales="ru-RU"
                             :format="{ style: 'percent', maximumFractionDigits: 1 }" />
                     </b>
                 </div>
-                <input v-model.number="rate" type="range" min="8" max="35" step="0.1" />
-                <div class="calc__limits"><span>8%</span><span>35%</span></div>
+                <input v-model.number="rate" type="range" min="15" max="35" step="0.1" />
+                <div class="calc__limits"><span>15%</span><span>35%</span></div>
             </div>
 
             <div class="calc__field">
@@ -99,7 +99,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import NumberFlow from '@number-flow/vue'
 import { calculatePayment } from '@/lib/calculations'
 import type { PaymentType } from '@/types/company'
@@ -120,6 +120,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
     apply: [payload: { amount: number; term: number; rate: number; type: PaymentType; payment: number; total: number; overpayment: number }]
+    update: [payload: { amount: number; term: number; rate: number; monthlyPayment: number }]
 }>()
 
 const amount = ref(props.defaultAmount)
@@ -145,6 +146,15 @@ const loadText = computed(() => {
     if (paymentLoad.value > 30) return 'Допустимая нагрузка, но без большого запаса.'
     return 'Комфортная нагрузка на прибыль.'
 })
+
+watch([amount, term, rate], () => {
+    emit('update', {
+        amount: amount.value,
+        term: term.value,
+        rate: rate.value,
+        monthlyPayment: result.value.firstPayment
+    })
+}, { immediate: true })
 
 function onApply(): void {
     emit('apply', {

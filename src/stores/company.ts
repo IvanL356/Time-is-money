@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import axios from 'axios'
+import { http } from '@/api/http'
 
 export interface Company {
     id: string
@@ -11,13 +11,10 @@ export interface Company {
     business_age_months: number
 }
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api'
-
 export const useCompanyStore = defineStore('company', () => {
     const companies = ref<Company[]>([])
     const currentCompany = ref<Company | null>(null)
     const loading = ref(false)
-
     let fetchPromise: Promise<void> | null = null
 
     async function fetchCompanies(): Promise<void> {
@@ -27,7 +24,7 @@ export const useCompanyStore = defineStore('company', () => {
         loading.value = true
         fetchPromise = (async () => {
             try {
-                const { data } = await axios.get<Company[]>(`${API_BASE}/companies`)
+                const { data } = await http.get<Company[]>('/companies')
                 companies.value = data
                 if (data.length > 0 && !currentCompany.value) {
                     currentCompany.value = data[0]

@@ -7,7 +7,10 @@
                     <h1 class="app-header__title">{{ app.currentApplication.product?.name || 'Кредит' }}</h1>
                     <p class="app-header__sub">
                         {{ app.currentApplication.company_name }} ·
-                        {{ formatRub(app.currentApplication.amount) }} на {{ app.currentApplication.term_months }} мес.
+                        <NumberFlow :value="app.currentApplication.amount" locales="ru-RU"
+                            :format="{ style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }" />
+                        на
+                        {{ app.currentApplication.term_months }} мес.
                     </p>
                 </div>
                 <Transition name="fade" mode="out-in">
@@ -30,66 +33,113 @@
             </div>
         </div>
 
+        <div v-if="app.currentApplication.info_request" class="card info-card" key="info">
+            <h2 class="card__title">Банк просит уточнить</h2>
+            <p class="info-comment">{{ app.currentApplication.info_request.comment }}</p>
+            <ul class="info-list">
+                <li v-for="item in app.currentApplication.info_request.items" :key="item.code">
+                    <i class="fa-solid fa-circle-exclamation" /> {{ item.message }}
+                </li>
+            </ul>
+            <p class="info-deadline">Срок ответа: {{ formatDateTime(app.currentApplication.info_request.deadline) }}</p>
+        </div>
+
         <div class="app-layout">
             <TransitionGroup name="card-list" tag="div" class="app-main">
 
+                <div v-if="app.error" class="alert alert--error" key="error">
+                    <p>{{ app.error }}</p>
+                    <button class="btn btn--sm" @click="app.clearError">Закрыть</button>
+                </div>
+
                 <div class="card status-card" :key="'status-' + app.currentApplication.status.code">
-                    <h2 class="card__title">{{ app.currentApplication.status.title }}</h2>
+                    <h2 class="card__title">
+                        {{ app.currentApplication.status.title }}
+                        <i v-if="app.currentApplication.status.code === 'waiting_external'"
+                            class="fa-solid fa-circle-notch fa-spin status-spinner" />
+                    </h2>
                     <p class="status-desc">{{ app.currentApplication.status.description }}</p>
                     <p class="status-next"><strong>Что делать:</strong> {{ app.currentApplication.status.next_step }}
                     </p>
                 </div>
 
-                <div v-if="app.currentApplication.decision && app.currentApplication.decision.offer"
-                    class="card offer-card" key="offer">
-                    <h2 class="card__title">Предложение банка</h2>
-                    <div class="offer-grid">
-                        <div>
-                            <span>Сумма</span>
-                            <b>
-                                <NumberFlow :value="app.currentApplication.decision.offer.amount"
-                                    :format="{ style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }" />
-                            </b>
+                <div v-if="app.currentApplication.decision" class="card decision-card" key="decision">
+                    <h2 class="card__title">Решение банка: {{ app.currentApplication.decision.outcome_title }}</h2>
+                    <p class="decision-origin">Принято: {{ app.currentApplication.decision.origin_title }}</p>
+                    <p v-if="app.currentApplication.decision.comment" class="decision-comment">
+                        «{{ app.currentApplication.decision.comment }}»
+                    </p>
+
+                    <div v-if="app.currentApplication.decision.offer" class="offer-grid" style="margin-top: 16px;">
+                        <div><span>Сумма</span><b>{{ formatRub(app.currentApplication.decision.offer.amount) }}</b>
                         </div>
-                        <div>
-                            <span>Срок</span>
-                            <b>
-                                <NumberFlow :value="app.currentApplication.decision.offer.term_months" suffix=" мес." />
-                            </b>
+                        <div><span>Срок</span><b>{{ app.currentApplication.decision.offer.term_months }} мес.</b></div>
+                        <div><span>Ставка</span><b>{{ app.currentApplication.decision.offer.rate }}%</b></div>
+                        <div><span>Платёж</span><b>{{ formatRub(app.currentApplication.decision.offer.monthly_payment)
+                        }}</b></div>
+                    </div>
+
+                    <div v-if="app.currentApplication.decision.offer?.changes?.length" class="offer-changes">
+                        <h3>Что изменилось:</h3>
+                        <ul>
+                            <li v-for="change in app.currentApplication.decision.offer.changes" :key="change">
+                                {{ change }}
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div v-if="app.currentApplication.decision.reasons?.length" class="decision-reasons">
+                        <h3>Причины:</h3>
+                        <ul>
+                            <li v-for="r in app.currentApplication.decision.reasons" :key="r.code">{{ r.text }}</li>
+                        </ul>
+                    </div>
+
+                    <div v-if="app.currentApplication.decision.risk" class="risk-section">
+                        <div class="risk-header">
+                            <h3>Оценка риска: {{ app.currentApplication.decision.risk.score }} баллов (Класс {{
+                                app.currentApplication.decision.risk.grade }})</h3>
+                            <span v-if="app.currentApplication.decision.risk.is_partial" class="badge badge--warn">По
+                                неполным данным</span>
                         </div>
-                        <div>
-                            <span>Ставка</span>
-                            <b>
-                                <NumberFlow :value="app.currentApplication.decision.offer.rate"
-                                    :format="{ style: 'percent', maximumFractionDigits: 1 }" />
-                            </b>
-                        </div>
-                        <div>
-                            <span>Платёж</span>
-                            <b>
-                                <NumberFlow :value="app.currentApplication.decision.offer.monthly_payment"
-                                    :format="{ style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }" />
-                            </b>
+                        <div class="risk-factors">
+                            <div v-for="f in app.currentApplication.decision.risk.factors" :key="f.code"
+                                class="risk-factor">
+                                <div class="rf-head">
+                                    <span>{{ f.title }}</span>
+                                    <b
+                                        :class="f.impact === 'positive' ? 'text-pos' : f.impact === 'negative' ? 'text-neg' : ''">
+                                        {{ f.points > 0 ? '+' : '' }}{{ f.points }}
+                                    </b>
+                                </div>
+                                <div class="rf-desc">{{ f.value_text }} — {{ f.explanation }}</div>
+                                <div v-if="f.hint" class="rf-hint"><i class="fa-solid fa-lightbulb" /> {{ f.hint }}
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <p class="offer-valid">Действует до: {{
-                        formatDate(app.currentApplication.decision.offer.valid_until) }}</p>
+                </div>
+
+                <div v-if="app.currentApplication.info_request" class="card info-card" key="info">
+                    <h2 class="card__title">Банк просит уточнить</h2>
+                    <p class="info-comment">{{ app.currentApplication.info_request.comment }}</p>
+                    <ul class="info-list">
+                        <li v-for="item in app.currentApplication.info_request.items" :key="item.code">
+                            <i class="fa-solid fa-circle-exclamation" /> {{ item.message }}
+                        </li>
+                    </ul>
                 </div>
 
                 <div v-if="canUploadDocuments" class="card" key="upload">
                     <h2 class="card__title">Прикрепить документы</h2>
-                    <p class="card__sub">Загрузите отчётность или другие документы.</p>
-
                     <FileUpload ref="fileUploadRef" @update:files="onFilesUpdate" />
-
                     <button class="btn btn--primary btn--block" style="margin-top: 16px;"
                         :disabled="uploadedFiles.length === 0 || uploading" @click="uploadFiles">
                         {{ uploading ? 'Загрузка...' : 'Загрузить' }}
                     </button>
                 </div>
 
-                <div v-if="app.currentApplication.documents && app.currentApplication.documents.length > 0" class="card"
-                    key="documents">
+                <div v-if="app.currentApplication.documents?.length" class="card" key="documents">
                     <h2 class="card__title">Загруженные документы</h2>
                     <ul class="docs-list">
                         <li v-for="doc in app.currentApplication.documents" :key="doc.id">
@@ -108,9 +158,9 @@
                     </ul>
                 </div>
 
-                <div class="actions" v-if="app.currentApplication.actions.length > 0" key="actions">
-                    <button v-for="action in app.currentApplication.actions" :key="action" class="btn btn--primary"
-                        :disabled="app.loading" @click="handleAction(action)">
+                <div class="actions" v-if="filteredActions.length > 0" key="actions">
+                    <button v-for="action in filteredActions" :key="action" class="btn btn--primary"
+                        :disabled="actionLoading" @click="handleAction(action)">
                         {{ getActionTitle(action) }}
                     </button>
                 </div>
@@ -123,7 +173,7 @@
                     <ul class="details-list">
                         <li><span>Цель</span> <b>{{ app.currentApplication.purpose_title }}</b></li>
                         <li><span>Залог</span> <b>{{ app.currentApplication.has_collateral ? 'Да' : 'Нет' }}</b></li>
-                        <li><span>Создана</span> <b>{{ formatDate(app.currentApplication.created_at) }}</b></li>
+                        <li><span>Создана</span> <b>{{ formatDateTime(app.currentApplication.created_at) }}</b></li>
                     </ul>
                 </div>
             </div>
@@ -132,76 +182,30 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useApplicationStore } from '@/stores/application'
-import { formatRub } from '@/lib/format'
+import { formatRub, formatDateTime } from '@/lib/format'
 import NumberFlow from '@number-flow/vue'
 import FileUpload from '@/features/application/FileUpload.vue'
 import { usePageMeta } from '@/seo/usePageMeta'
 
 const route = useRoute()
 const app = useApplicationStore()
+const applicationId = route.params.id as string
 
 usePageMeta({
     title: 'Карточка заявки',
     description: 'Статус кредитной заявки, условия банка и документы.',
-    path: `/cabinet/applications/${route.params.id}`,
+    path: `/cabinet/applications/${applicationId}`,
     noindex: true,
 })
 
-onMounted(() => {
-    const id = route.params.id as string
-    app.fetchApplication(id)
+const filteredActions = computed(() => {
+    return app.currentApplication?.actions?.filter((a: string) => !['edit', 'upload_document'].includes(a)) || []
 })
 
-const canUploadDocuments = computed(() => {
-    const code = app.currentApplication?.status.code
-    return code === 'draft' || code === 'needs_info'
-})
-
-const fileUploadRef = ref<any>(null)
-const uploadedFiles = ref<File[]>([])
-const uploading = ref(false)
-
-function onFilesUpdate(files: File[]) {
-    uploadedFiles.value = files
-}
-
-async function uploadFiles() {
-    if (!uploadedFiles.value.length || !app.currentApplication) return
-    uploading.value = true
-
-    try {
-        await new Promise(r => setTimeout(r, 1000))
-
-        if (app.currentApplication.id.startsWith('mock-')) {
-            uploadedFiles.value.forEach((f, i) => {
-                app.currentApplication?.documents.push({
-                    id: `upload-${Date.now()}-${i}`,
-                    title: f.name,
-                    kind: 'other',
-                    origin: 'client',
-                    sha256: 'mock-hash',
-                })
-            })
-        }
-
-        uploadedFiles.value = []
-        if (fileUploadRef.value) {
-            fileUploadRef.value.files = []
-        }
-    } finally {
-        uploading.value = false
-    }
-}
-
-async function removeDocument(docId: string) {
-    if (!app.currentApplication) return
-    if (confirm('Удалить документ?')) {
-        await app.deleteDocument(app.currentApplication.id, docId)
-    }
-}
+const actionLoading = ref(false)
 
 const progressRatio = computed(() => {
     const progress = app.currentApplication?.progress
@@ -216,27 +220,97 @@ const progressRatio = computed(() => {
     return currentIndex / totalSteps
 })
 
+let pollInterval: ReturnType<typeof setInterval> | null = null
+const pollingStatuses = ['submitted', 'validation', 'enrichment', 'waiting_external', 'scoring', 'decision']
+
+function startPolling() {
+    if (pollInterval) return
+    pollInterval = setInterval(() => {
+        const status = app.currentApplication?.status.code
+        if (status && pollingStatuses.includes(status)) {
+            app.fetchApplication(applicationId, true)
+        } else {
+            stopPolling()
+        }
+    }, 5000)
+}
+
+function stopPolling() {
+    if (pollInterval) {
+        clearInterval(pollInterval)
+        pollInterval = null
+    }
+}
+
+onMounted(() => {
+    app.fetchApplication(applicationId)
+    startPolling()
+})
+
+onUnmounted(() => stopPolling())
+
+const fileUploadRef = ref<any>(null)
+const uploadedFiles = ref<File[]>([])
+const uploading = ref(false)
+
+const canUploadDocuments = computed(() => {
+    const code = app.currentApplication?.status.code
+    return code === 'draft' || code === 'needs_info'
+})
+
+function onFilesUpdate(files: File[]) {
+    uploadedFiles.value = files
+}
+
+async function uploadFiles() {
+    if (!uploadedFiles.value.length) return
+    uploading.value = true
+    try {
+        await app.uploadDocument(applicationId, uploadedFiles.value[0], 'financial_statement')
+        uploadedFiles.value = []
+        if (fileUploadRef.value) fileUploadRef.value.files = []
+    } finally {
+        uploading.value = false
+    }
+}
+
+async function removeDocument(docId: string) {
+    if (confirm('Удалить документ?')) {
+        await app.deleteDocument(applicationId, docId)
+    }
+}
+
 async function handleAction(action: string) {
-    const id = route.params.id as string
-    if (action === 'submit') await app.submitApplication(id)
-    else if (action === 'accept_offer') await app.acceptOffer(id)
-    else if (action === 'sign') await app.signDocuments(id)
-    else if (action === 'cancel') {
-        if (confirm('Отозвать заявку?')) alert('В разработке')
+    actionLoading.value = true
+    try {
+        if (action === 'submit') await app.submitApplication(applicationId)
+        else if (action === 'accept_offer') await app.acceptOffer(applicationId)
+        else if (action === 'sign') await app.signDocuments(applicationId)
+        else if (action === 'resubmit') await app.resubmitApplication(applicationId)
+        else if (action === 'escalate') {
+            const comment = prompt('Что не устроило в предложении? (Необязательно)')
+            await app.escalateApplication(applicationId, comment || undefined)
+        }
+        else if (action === 'cancel') {
+            if (confirm('Вы уверены, что хотите отозвать заявку?')) {
+                await app.cancelApplication(applicationId, 'Отозвана клиентом')
+            }
+        }
+    } finally {
+        actionLoading.value = false
     }
 }
 
 function getActionTitle(action: string): string {
     const titles: Record<string, string> = {
-        submit: 'Отправить в банк', cancel: 'Отозвать заявку',
-        accept_offer: 'Принять предложение', sign: 'Подписать документы'
+        submit: 'Отправить в банк',
+        cancel: 'Отозвать заявку',
+        accept_offer: 'Принять предложение',
+        sign: 'Подписать документы',
+        resubmit: 'Отправить снова',
+        escalate: 'Попросить пересмотр'
     }
     return titles[action] || action
-}
-
-function formatDate(iso: string | null) {
-    if (!iso) return '—'
-    return new Date(iso).toLocaleDateString('ru-RU')
 }
 </script>
 
@@ -554,6 +628,11 @@ function formatDate(iso: string | null) {
     opacity: 0;
 }
 
+.info-deadline {
+    font-size: 12px;
+    color: var(--color-ink-soft);
+}
+
 .card-list-enter-from {
     opacity: 0;
     transform: translateY(20px) scale(0.98);
@@ -561,5 +640,169 @@ function formatDate(iso: string | null) {
 
 .card-list-move {
     transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.decision-origin {
+    font-size: 12px;
+    color: var(--color-ink-soft);
+    margin-bottom: 12px;
+}
+
+.decision-reasons ul,
+.decision-hints ul {
+    margin: 8px 0 16px 20px;
+    padding: 0;
+    font-size: 13px;
+}
+
+.decision-hints {
+    color: var(--color-warn);
+}
+
+.risk-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.risk-header h3 {
+    font-size: 16px;
+    margin: 0;
+}
+
+.risk-factors {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.risk-factor {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.rf-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.rf-desc {
+    font-size: 12px;
+    color: var(--color-ink-soft);
+}
+
+.text-pos {
+    color: var(--color-positive);
+}
+
+.offer-changes {
+    margin-top: 16px;
+    padding: 16px;
+    background: var(--color-warn-soft);
+    border: 1px solid var(--color-warn);
+    border-radius: var(--radius-sm);
+}
+
+.offer-changes h3 {
+    font-size: 14px;
+    color: var(--color-warn);
+    margin-bottom: 8px;
+}
+
+.offer-changes ul {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 13px;
+    color: var(--color-ink);
+}
+
+.status-spinner {
+    margin-left: 8px;
+    color: var(--color-warn);
+    font-size: 16px;
+}
+
+.decision-card {
+    border-color: var(--color-accent);
+}
+
+.decision-comment {
+    font-size: 15px;
+    font-style: italic;
+    padding: 12px;
+    background: var(--color-bg-muted);
+    border-radius: var(--radius-sm);
+    margin-bottom: 20px;
+}
+
+.decision-reasons ul {
+    margin: 8px 0 16px 20px;
+    padding: 0;
+    font-size: 13px;
+}
+
+.risk-section {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px dashed var(--color-line);
+}
+
+.badge--warn {
+    background: var(--color-warn-soft);
+    color: var(--color-warn);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.risk-factor:last-child {
+    border: none;
+    padding-bottom: 0;
+}
+
+.rf-hint {
+    font-size: 11px;
+    color: var(--color-warn);
+    margin-top: 6px;
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+}
+
+.text-neg {
+    color: var(--color-negative);
+}
+
+.info-card {
+    border-color: var(--color-warn);
+    background: var(--color-warn-soft);
+}
+
+.info-comment {
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.info-list {
+    padding-left: 20px;
+    font-size: 13px;
+    color: var(--color-warn);
+    margin-bottom: 12px;
+}
+
+.alert--error {
+    padding: 16px;
+    border-radius: var(--radius-md);
+    background: var(--color-negative-soft);
+    color: var(--color-negative);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid var(--color-negative);
 }
 </style>

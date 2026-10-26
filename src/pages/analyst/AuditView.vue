@@ -5,15 +5,15 @@
                 <h1 class="audit-view__title">Журнал аудита</h1>
                 <p class="audit-view__sub">Все действия в системе. Журнал защищен цепочкой хешей.</p>
             </div>
-            <button class="btn btn--primary" @click="verifyChain" :disabled="verifying">
-                {{ verifying ? 'Проверка...' : 'Проверить целостность' }}
+            <button class="btn btn--primary" @click="verifyChain" :disabled="auditStore.verifying">
+                {{ auditStore.verifying ? 'Проверка...' : 'Проверить целостность' }}
             </button>
         </header>
 
-        <div v-if="verifyResult" class="alert" :class="verifyResult.intact ? 'alert--success' : 'alert--error'">
-            <b>{{ verifyResult.intact ? 'Цепочка цела' : 'Цепочка нарушена!' }}</b>
-            <p>Проверено записей: {{ verifyResult.checked }}. Последний хеш: {{ verifyResult.last_hash?.slice(0, 12)
-            }}...</p>
+        <div v-if="auditStore.verifyResult" class="alert" :class="auditStore.verifyResult.intact ? 'alert--success' : 'alert--error'">
+            <b>{{ auditStore.verifyResult.intact ? 'Цепочка цела' : 'Цепочка нарушена!' }}</b>
+            <p>Проверено записей: {{ auditStore.verifyResult.checked }}. Последний хеш: {{ auditStore.verifyResult.last_hash?.slice(0, 12)
+                }}...</p>
         </div>
 
         <div class="card">
@@ -29,8 +29,8 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="record in auditRecords" :key="record.id">
-                        <td>{{ formatDate(record.occurred_at) }}</td>
+                    <tr v-for="record in auditStore.records" :key="record.id">
+                        <td>{{ formatDateTime(record.occurred_at) }}</td>
                         <td>
                             <span class="badge" :class="`badge--${record.actor}`">{{ record.actor }}</span>
                             <small>{{ record.actor_role }}</small>
@@ -47,40 +47,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { usePageMeta } from '@/seo/usePageMeta'
+import { onMounted } from 'vue'
+import { useAuditStore } from '@/stores/audit'
+import { formatDateTime } from '@/lib/format'
 
-usePageMeta({
-    title: 'Журнал аудита',
-    description: 'Журнал действий пользователей и системы с проверкой целостности цепочки хешей.',
-    path: '/analyst/audit',
-    noindex: true,
+const auditStore = useAuditStore()
+
+onMounted(() => {
+    auditStore.fetchAudit()
 })
 
-const verifying = ref(false)
-const verifyResult = ref<any | null>(null)
-
-const auditRecords = ref([
-    { id: 1, occurred_at: new Date().toISOString(), actor: 'client', actor_role: 'owner', action: 'application.create', entity_type: 'application', entity_id: '12345678-1234', reason: null, hash: 'a1b2c3d4e5f6' },
-    { id: 2, occurred_at: new Date(Date.now() - 60000).toISOString(), actor: 'bank', actor_role: 'manager', action: 'application.take', entity_type: 'application', entity_id: '12345678-1234', reason: 'Ручная проверка', hash: 'b2c3d4e5f6a1' },
-    { id: 3, occurred_at: new Date(Date.now() - 120000).toISOString(), actor: 'system', actor_role: 'auto', action: 'application.scoring', entity_type: 'application', entity_id: '12345678-1234', reason: 'Автоматический скоринг', hash: 'c3d4e5f6a1b2' },
-])
-
-async function verifyChain() {
-    verifying.value = true
-    verifyResult.value = null
-    await new Promise(r => setTimeout(r, 1000))
-    verifyResult.value = {
-        intact: true,
-        checked: auditRecords.value.length,
-        last_hash: auditRecords.value[auditRecords.value.length - 1].hash,
-        broken_at: null
-    }
-    verifying.value = false
-}
-
-function formatDate(iso: string) {
-    return new Date(iso).toLocaleString('ru-RU')
+function verifyChain() {
+    auditStore.verifyChain()
 }
 </script>
 
@@ -178,21 +156,21 @@ small {
     color: var(--color-ink-soft);
 }
 
-.alert { 
-    padding: 16px; 
-    border-radius: var(--radius-md); 
-    font-size: 14px; 
+.alert {
+    padding: 16px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
 }
 
-.alert--success { 
-    background: var(--color-positive-soft); 
-    color: var(--color-positive); 
+.alert--success {
+    background: var(--color-positive-soft);
+    color: var(--color-positive);
     border: 1px solid var(--color-positive);
 }
 
-.alert--error { 
-    background: var(--color-negative-soft); 
-    color: var(--color-negative); 
+.alert--error {
+    background: var(--color-negative-soft);
+    color: var(--color-negative);
     border: 1px solid var(--color-negative);
 }
 </style>

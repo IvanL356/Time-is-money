@@ -1,36 +1,57 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
+import { http } from '@/api/http'
 
 export interface Notification {
     id: string
     title: string
     body: string
     created_at: string
-    read: boolean
-    application_id?: string
+    read_at: string | null
+    kind: string
+    application_id?: string | null
 }
 
 export const useNotificationStore = defineStore('notification', () => {
-    const items = ref<Notification[]>([
-        { id: '1', title: 'Новая заявка в очереди', body: 'ООО «Вектор Логистик» ожидает проверки.', created_at: new Date(Date.now() - 60000).toISOString(), read: false, application_id: 'mock-1' },
-        { id: '2', title: 'Заявка одобрена', body: 'Ваша заявка на 5 000 000 ₽ одобрена банком.', created_at: new Date(Date.now() - 3600000).toISOString(), read: false },
-        { id: '3', title: 'Документы готовы', body: 'Подпишите кредитный договор.', created_at: new Date(Date.now() - 86400000).toISOString(), read: true },
-    ])
+    const items = ref<Notification[]>([])
+    const unreadCount = ref(0)
+    const loading = ref(false)
 
-    const unreadCount = ref(2)
-
-    function markAsRead(id: string) {
-        const item = items.value.find(i => i.id === id)
-        if (item && !item.read) {
-            item.read = true
-            unreadCount.value--
+    async function fetchNotifications() {
+        loading.value = true
+        try {
+            const { data } = await http.get('/notifications')
+            items.value = data.items
+            unreadCount.value = data.unread_count
+        } catch (err) {
+            console.error('Ошибка загрузки уведомлений', err)
+        } finally {
+            loading.value = false
         }
     }
 
-    function markAllAsRead() {
-        items.value.forEach(i => i.read = true)
-        unreadCount.value = 0
+    async function markAsRead(id: string) {
+        const item = items.value.find(i => i.id === id)
+        if (item && !item.read_at) {
+            try {
+                await http.post(`/notifications/${id}/read`)
+                item.read_at = new Date().toISOString()
+                unreadCount.value = Math.max(0, unreadCount.value - 1)
+            } catch (err) {
+                console.error('Ошибка отметки уведомления', err)
+            }
+        }
     }
 
-    return { items, unreadCount, markAsRead, markAllAsRead }
+    async function markAllAsRead() {
+        try {
+            await http.post('/notifications/read-all')
+            items.value.forEach(i => i.read_at = i.read_at || new Date().toISOString())
+            unreadCount.value = 0
+        } catch (err) {
+            console.error('Ошибка отметки всех уведомлений', err)
+        }
+    }
+
+    return { items, unreadCount, loading, fetchNotifications, markAsRead, markAllAsRead }
 })

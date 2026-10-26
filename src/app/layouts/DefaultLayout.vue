@@ -55,9 +55,20 @@
                             </div>
                             <div class="notifications-list">
                                 <div v-for="n in notifications.items" :key="n.id" class="notification-item"
-                                    :class="{ 'is-unread': !n.read }" @click="notifications.markAsRead(n.id)">
-                                    <div class="notification-title">{{ n.title }}</div>
+                                    :class="{ 'is-unread': !n.read_at, 'is-action': n.kind === 'action_required' }"
+                                    @click="handleNotificationClick(n)">
+                                    <div class="notification-title">
+                                        <i v-if="n.kind === 'action_required'" class="fa-solid fa-triangle-exclamation"
+                                            style="color: var(--color-warn);" />
+                                        <i v-else class="fa-solid fa-circle-info"
+                                            style="color: var(--color-ink-soft);" />
+                                        {{ n.title }}
+                                    </div>
                                     <div class="notification-body">{{ n.body }}</div>
+                                    <div class="notification-time">{{ formatDateTime(n.created_at) }}</div>
+                                </div>
+                                <div v-if="notifications.items.length === 0" class="notification-empty">
+                                    Нет уведомлений
                                 </div>
                             </div>
                         </div>
@@ -87,13 +98,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, onBeforeUnmount } from 'vue'
+import { computed, onMounted, ref, onBeforeUnmount, onUnmounted } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useCompanyStore } from '@/stores/company'
 import { useThemeStore } from '@/stores/theme'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationStore } from '@/stores/notification'
+import { formatDateTime } from '@/lib/format'
 
 const router = useRouter()
 const companyStore = useCompanyStore()
@@ -108,6 +120,7 @@ const { user: authUser } = storeToRefs(authStore)
 
 const notifications = useNotificationStore()
 const showNotifications = ref(false)
+let notifyInterval: ReturnType<typeof setInterval> | null = null
 
 const homeRoute = computed(() => {
     if (authUser.value?.role === 'manager') return { name: 'manager.queue' }
@@ -116,9 +129,14 @@ const homeRoute = computed(() => {
 })
 
 onMounted(() => {
-    if (authUser.value?.role === 'client' && companies.value.length === 0) {
-        companyStore.fetchCompanies()
+    if (authUser.value) {
+        notifications.fetchNotifications()
+        notifyInterval = setInterval(() => notifications.fetchNotifications(), 30000)
     }
+})
+
+onUnmounted(() => {
+    if (notifyInterval) clearInterval(notifyInterval)
 })
 
 function onCompanyChange(id: string): void {
@@ -132,6 +150,16 @@ function onLogout(): void {
 
 function toggleNotifications() {
     showNotifications.value = !showNotifications.value
+}
+
+async function handleNotificationClick(notification: any) {
+    if (!notification.read_at) {
+        await notifications.markAsRead(notification.id)
+    }
+    showNotifications.value = false
+    if (notification.application_id) {
+        router.push({ name: 'client.application', params: { id: notification.application_id } })
+    }
 }
 </script>
 
@@ -287,14 +315,14 @@ function toggleNotifications() {
 
 .notifications-badge {
     position: absolute;
-    top: -4px;
-    right: -4px;
+    top: -8px;
+    right: -8px;
     background: var(--color-accent);
     color: #fff;
     font-size: 10px;
     font-weight: 700;
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
     display: grid;
     place-items: center;
@@ -349,6 +377,21 @@ function toggleNotifications() {
     border-bottom: 1px solid var(--color-line);
     cursor: pointer;
     transition: background 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    &:hover {
+        background: var(--color-bg-muted);
+    }
+
+    &.is-unread {
+        background: var(--color-accent-soft);
+
+        .notification-title {
+            font-weight: 700;
+        }
+    }
 }
 
 .notification-item:last-child {
@@ -360,17 +403,45 @@ function toggleNotifications() {
 }
 
 .notification-item.is-unread {
-    background: var(--color-warn-soft);
+    background: var(--color-accent-soft);
+    border-left: 3px solid var(--color-accent);
 }
 
 .notification-title {
     font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.3;
 }
 
 .notification-body {
     font-size: 12px;
+    color: var(--color-ink-soft);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.notification-time {
+    font-size: 10px;
+    color: var(--color-ink-soft);
+    margin-top: 2px;
+}
+
+.notification-empty {
+    padding: 20px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--color-ink-soft);
+}
+
+.text-warn {
+    color: var(--color-warn);
+}
+
+.text-muted {
     color: var(--color-ink-soft);
 }
 

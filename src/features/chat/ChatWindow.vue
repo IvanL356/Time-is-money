@@ -44,6 +44,30 @@
             </div>
         </div>
 
+        <Transition name="fade">
+            <div v-if="isSubmitting" class="chat__submit-checklist">
+                <div class="chat__submit-title">Заявка: Кредит по расчёту</div>
+                <ul class="chat__submit-steps">
+                    <li :class="{ 'is-done': submitSteps >= 1 }">
+                        <i :class="submitSteps >= 1 ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'" />
+                        Параметры кредита зафиксированы
+                    </li>
+                    <li :class="{ 'is-done': submitSteps >= 2 }">
+                        <i :class="submitSteps >= 2 ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'" />
+                        Выписка и отчётность приложены к заявке
+                    </li>
+                    <li :class="{ 'is-done': submitSteps >= 3 }">
+                        <i :class="submitSteps >= 3 ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'" />
+                        Рассчитана долговая нагрузка
+                    </li>
+                    <li :class="{ 'is-done': submitSteps >= 4 }">
+                        <i :class="submitSteps >= 4 ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'" />
+                        Заявка отправлена на рассмотрение
+                    </li>
+                </ul>
+            </div>
+        </Transition>
+
         <button v-if="showDetails && hasDetailsContent" type="button" class="chat__details-toggle"
             :class="{ 'chat__details-toggle--active': detailsOpen }" :aria-expanded="detailsOpen"
             @click="toggleDetails">
@@ -73,6 +97,16 @@
             <i class="fa-solid fa-wifi" aria-hidden="true" />
             Нет подключения к интернету
         </p>
+
+        <div class="chat__action-buttons">
+            <button type="button" class="btn btn--primary btn--block" @click="startSubmission"
+                :disabled="chat.isBusy || isSubmitting">
+                <i class="fa-solid fa-paper-plane" /> Отправить заявку на рассмотрение
+            </button>
+            <button type="button" class="btn btn--block" @click="$emit('change-conditions')" :disabled="chat.isBusy">
+                <i class="fa-solid fa-sliders" /> Изменить условия в калькуляторе
+            </button>
+        </div>
 
         <form class="chat__composer" @submit.prevent="onSubmit">
             <input ref="inputRef" v-model="input" type="text" :placeholder="placeholder"
@@ -112,6 +146,11 @@ const props = withDefaults(defineProps<Props>(), {
     showDetails: true,
 })
 
+const emit = defineEmits<{
+    'change-conditions': []
+    'submit-application': []
+}>()
+
 const chat = useChatStore()
 const input = ref('')
 const composing = ref(false)
@@ -122,6 +161,9 @@ const isAtBottom = ref(true)
 const newCount = ref(0)
 const detailsOpen = ref(false)
 const hasUnseenDetails = ref(false)
+
+const isSubmitting = ref(false)
+const submitSteps = ref(0)
 
 const showScrollDown = computed(() => !isAtBottom.value || newCount.value > 0)
 
@@ -202,6 +244,26 @@ async function submitText(text: string): Promise<void> {
     if (!trimmed || chat.isBusy || !online.value) return
     input.value = ''
     await chat.send(trimmed)
+}
+
+async function startSubmission() {
+    if (isSubmitting.value) return
+    isSubmitting.value = true
+    submitSteps.value = 1
+
+    await new Promise(r => setTimeout(r, 600))
+    submitSteps.value = 2
+    await new Promise(r => setTimeout(r, 600))
+    submitSteps.value = 3
+    await new Promise(r => setTimeout(r, 600))
+    submitSteps.value = 4
+
+    await new Promise(r => setTimeout(r, 1000))
+
+    isSubmitting.value = false
+    submitSteps.value = 0
+
+    emit('submit-application')
 }
 
 function onSubmit(): void {
@@ -474,7 +536,7 @@ defineExpose({
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: var(--color-ink);
+    background: var(--color-negative);
     color: #fff;
     display: grid;
     place-items: center;
@@ -487,7 +549,7 @@ defineExpose({
     z-index: 4;
 
     &:hover {
-        background: var(--color-ink);
+        background: var(--color-negative);
         transform: translateY(-1px);
     }
 
@@ -691,6 +753,72 @@ defineExpose({
     font-size: 11px;
     color: var(--color-ink-soft);
     flex: 1;
+}
+
+.chat__submit-checklist {
+    margin: 0 18px 16px;
+    padding: 16px;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.chat__submit-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--color-ink);
+}
+
+.chat__submit-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--color-ink-soft);
+        transition: color 0.3s ease;
+
+        i {
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        &.is-done {
+            color: var(--color-ink);
+
+            i {
+                color: var(--color-positive);
+            }
+        }
+    }
+}
+
+.chat__action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 18px 5px;
+    flex-shrink: 0;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
+    transform: translateY(10px);
 }
 
 @media (prefers-reduced-motion: reduce) {

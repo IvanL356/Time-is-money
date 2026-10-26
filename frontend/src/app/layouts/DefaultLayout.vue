@@ -80,7 +80,6 @@
                     </button>
 
                     <template v-if="authUser">
-                        <span class="layout__user" :title="authUser.email">{{ authUser.full_name }}</span>
                         <button type="button" class="layout__icon-btn" aria-label="Выйти" @click="onLogout">
                             <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true" />
                         </button>

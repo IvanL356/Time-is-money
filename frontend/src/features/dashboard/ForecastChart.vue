@@ -9,72 +9,59 @@ import { computed } from 'vue'
 import { Line } from 'vue-chartjs'
 import type { ChartData, ChartOptions } from 'chart.js'
 import {
-    CategoryScale,
-    Chart as ChartJS,
-    Filler,
-    Legend,
-    LinearScale,
-    LineElement,
-    PointElement,
-    Title,
-    Tooltip,
+  CategoryScale, Chart as ChartJS, Filler, Legend,
+  LinearScale, LineElement, PointElement, Title, Tooltip,
 } from 'chart.js'
-import { FORECAST_MONTHS, HISTORY_MONTHS } from '@/data/profiles'
 import { formatCompact, formatRub } from '@/lib/format'
-import { useChartTheme } from '@/lib/useChartTheme'
 import type { ForecastPoint, ProfileAnalysis } from '@/types/company'
+import { useChartTheme } from '@/lib/useChartTheme'
 
 ChartJS.register(
-    CategoryScale,
-    LinearScale,
-    PointElement,
-    LineElement,
-    Filler,
-    Title,
-    Tooltip,
-    Legend,
+  CategoryScale, LinearScale, PointElement, LineElement, Filler, Title, Tooltip, Legend,
 )
 
 interface Props {
-    analysis: ProfileAnalysis
+  analysis: ProfileAnalysis
+  historyLabels: string[]
+  forecastLabels: string[]
 }
 
 const props = defineProps<Props>()
 
 const { colors } = useChartTheme()
 
-const labels = computed(() => [...HISTORY_MONTHS, ...FORECAST_MONTHS])
+const labels = computed(() => [...props.historyLabels, ...props.forecastLabels])
 
 const factData = computed<(number | null)[]>(() => {
-    const actual = props.analysis.profit
-    return [...actual, ...FORECAST_MONTHS.map(() => null)]
+  const actual = props.analysis.profit
+  return [...actual, ...props.forecastLabels.map(() => null)]
 })
 
 const forecastData = computed<(number | null)[]>(() => {
-    const lastActual = props.analysis.profit[props.analysis.profit.length - 1]
-    return [
-        ...HISTORY_MONTHS.slice(0, -1).map(() => null),
-        lastActual,
-        ...props.analysis.forecast.map((p: ForecastPoint) => p.y),
-    ]
+  const lastActual = props.analysis.profit[props.analysis.profit.length - 1]
+  return [
+    ...props.historyLabels.slice(0, -1).map(() => null),
+    lastActual,
+    ...props.analysis.forecast.map((p: ForecastPoint) => p.y),
+  ]
 })
 
 const upperBand = computed<(number | null)[]>(() => {
-    const lastActual = props.analysis.profit[props.analysis.profit.length - 1]
-    return [
-        ...HISTORY_MONTHS.slice(0, -1).map(() => null),
-        lastActual,
-        ...props.analysis.forecast.map((p) => p.y + p.band),
-    ]
+  const lastActual = props.analysis.profit[props.analysis.profit.length - 1]
+  return [
+    ...props.historyLabels.slice(0, -1).map(() => null),
+    lastActual,
+    ...props.analysis.forecast.map((p) => p.y + p.band),
+  ]
 })
 
 const lowerBand = computed<(number | null)[]>(() => {
-    const lastActual = props.analysis.profit[props.analysis.profit.length - 1]
-    return [
-        ...HISTORY_MONTHS.slice(0, -1).map(() => null),
-        lastActual,
-        ...props.analysis.forecast.map((p) => p.y - p.band),
-    ]
+  const lastActual = props.analysis.profit[props.analysis.profit.length - 1]
+  return [
+    ...props.historyLabels.slice(0, -1).map(() => null),
+    lastActual,
+    ...props.analysis.forecast.map((p) => p.y - p.band),
+  ]
 })
 
 const chartData = computed<ChartData<'line'>>(() => ({

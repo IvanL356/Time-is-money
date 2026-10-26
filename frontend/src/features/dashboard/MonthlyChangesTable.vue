@@ -10,38 +10,40 @@
         </thead>
         <tbody>
             <tr v-for="(change, i) in analysis.monthlyChanges" :key="i">
-                <td>{{ HISTORY_MONTHS[i] || '—' }}</td>
+                <td>{{ labels[i] || '—' }}</td>
                 <td>
-                    <NumberFlow :value="analysis.revenue[i]" locales="ru-RU"
-                        :format="{ notation: 'compact', maximumFractionDigits: 1 }" />
+                    <NumberFlow :value="analysis.revenue[i]" :format="{ notation: 'compact', maximumFractionDigits: 1 }"
+                        locales="ru-RU" />
                 </td>
                 <td :class="{ 'mom-table__neg': analysis.profit[i] < 0 }">
-                    <NumberFlow :value="analysis.profit[i]" locales="ru-RU"
-                        :format="{ notation: 'compact', maximumFractionDigits: 1 }" />
+                    <NumberFlow :value="analysis.profit[i]" :format="{ notation: 'compact', maximumFractionDigits: 1 }"
+                        locales="ru-RU" />
                 </td>
                 <td>
                     <span class="pill" :class="statusClass(change)">
                         <i class="fa-solid" :class="statusIcon(change)" aria-hidden="true" />
-                        <NumberFlow :value="change" locales="ru-RU"
-                            :format="{ style: 'percent', maximumFractionDigits: 1, signDisplay: 'always' }" />
+                        <NumberFlow :value="change / 100"
+                            :format="{ style: 'percent', maximumFractionDigits: 2, signDisplay: 'always' }"
+                            locales="ru-RU" />
                     </span>
                 </td>
             </tr>
             <tr class="mom-table__total">
                 <td>Среднее</td>
                 <td>
-                    <NumberFlow :value="analysis.averageRevenue" locales="ru-RU"
-                        :format="{ notation: 'compact', maximumFractionDigits: 1 }" />
+                    <NumberFlow :value="analysis.averageRevenue"
+                        :format="{ notation: 'compact', maximumFractionDigits: 1 }" locales="ru-RU" />
                 </td>
                 <td>
-                    <NumberFlow :value="analysis.averageProfit" locales="ru-RU"
-                        :format="{ notation: 'compact', maximumFractionDigits: 1 }" />
+                    <NumberFlow :value="analysis.averageProfit"
+                        :format="{ notation: 'compact', maximumFractionDigits: 1 }" locales="ru-RU" />
                 </td>
                 <td>
                     <span class="pill"
                         :class="analysis.averageMonthlyChange >= 0 ? 'pill--positive' : 'pill--negative'">
-                        <NumberFlow :value="analysis.averageMonthlyChange" locales="ru-RU"
-                            :format="{ style: 'percent', maximumFractionDigits: 1, signDisplay: 'always' }" />
+                        <NumberFlow :value="analysis.averageMonthlyChange / 100"
+                            :format="{ style: 'percent', maximumFractionDigits: 2, signDisplay: 'always' }"
+                            locales="ru-RU" />
                     </span>
                 </td>
             </tr>
@@ -51,10 +53,14 @@
 
 <script setup lang="ts">
 import NumberFlow from '@number-flow/vue'
-import { HISTORY_MONTHS } from '@/data/profiles'
 import type { ProfileAnalysis } from '@/types/company'
 
-defineProps<{ analysis: ProfileAnalysis }>()
+interface Props {
+    analysis: ProfileAnalysis
+    labels: string[]
+}
+
+const props = defineProps<Props>()
 
 function statusClass(change: number): string {
     if (change > 0.05) return 'pill--positive'

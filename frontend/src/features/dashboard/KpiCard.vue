@@ -2,7 +2,8 @@
     <div class="kpi">
         <div class="kpi__label">{{ label }}</div>
         <div class="kpi__value" :class="valueClass">
-            <NumberFlow :value="numericValue" :format="formatOptions" :suffix="suffix" :trend="1" />
+            <NumberFlow v-if="numericValue !== null" :value="numericValue" :format="formatOptions" />
+            <span v-else>{{ value }}</span>
         </div>
         <div v-if="note" class="kpi__note">{{ note }}</div>
     </div>
@@ -25,34 +26,39 @@ const props = withDefaults(defineProps<Props>(), {
 
 const valueClass = computed(() => `kpi__value--${props.tone}`)
 
+const valueType = computed(() => {
+    if (props.value.includes('₽')) return 'currency'
+    if (props.value.includes('%')) return 'percent'
+    return 'text'
+})
+
 const numericValue = computed(() => {
+    if (valueType.value === 'text' || props.value === '—') return null
+
     const clean = props.value.replace(/[^\d.-]/g, '')
     const num = parseFloat(clean)
-    return isNaN(num) ? 0 : num
+
+    if (isNaN(num)) return null
+
+    return valueType.value === 'percent' ? num / 100 : num
 })
 
 const formatOptions = computed(() => {
-    if (props.value.includes('₽')) {
+    if (valueType.value === 'currency') {
         return {
             style: 'currency' as const,
             currency: 'RUB',
             maximumFractionDigits: 0,
         }
     }
-    if (props.value.includes('%')) {
+    if (valueType.value === 'percent') {
         return {
             style: 'percent' as const,
-            maximumFractionDigits: 1,
+            maximumFractionDigits: 2,
+            signDisplay: 'auto' as const,
         }
     }
-    return {
-        useGrouping: true,
-        maximumFractionDigits: 1,
-    }
-})
-
-const suffix = computed(() => {
-    return ''
+    return {}
 })
 </script>
 

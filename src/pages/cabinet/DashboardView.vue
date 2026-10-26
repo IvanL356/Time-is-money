@@ -17,28 +17,28 @@
                     </p>
                 </header>
 
-                <TransitionGroup name="fade" tag="div" class="kpis">
-                    <KpiCard key="rev" label="Выручка (средняя за 6 мес)" :value="formatRub(avgRevenue)" />
-                    <KpiCard key="prof" label="Прибыль (средняя за 6 мес)" :value="formatRub(avgProfit)"
+                <div class="kpis">
+                    <KpiCard label="Выручка (средняя за 6 мес)" :value="formatRub(avgRevenue)" />
+                    <KpiCard label="Прибыль (средняя за 6 мес)" :value="formatRub(avgProfit)"
                         :tone="avgProfit < 0 ? 'negative' : 'default'" />
-                    <KpiCard key="pmkm" label="ПМкМ (последний месяц)"
-                        :value="financesStore.finances?.pmkm ? financesStore.finances.pmkm.toFixed(1) + '%' : '—'"
+                    <KpiCard label="ПМкМ (последний месяц)"
+                        :value="financesStore.finances?.pmkm != null ? financesStore.finances.pmkm.toFixed(2) + '%' : '0.00%'"
                         :tone="(financesStore.finances?.pmkm ?? 0) >= 0 ? 'positive' : 'negative'" />
-                    <KpiCard key="strat" label="Стратегия по ПМкМ" :value="strategyTitle" />
-                </TransitionGroup>
+                    <KpiCard label="Стратегия по ПМкМ" :value="strategyTitle" />
+                </div>
 
-                <div class="grid2">
+                <div class="grid2" v-if="analysisMock">
                     <div class="card">
                         <h2 class="card__title">Выручка и прибыль, ₽</h2>
                         <p class="card__sub">Соотношение по месяцам</p>
-                        <RevenueChart :revenue="revenueData" :profit="profitData" :labels="monthLabels" />
+                        <RevenueChart :revenue="analysisMock.revenue" :profit="analysisMock.profit"
+                            :labels="monthLabels" />
                     </div>
 
                     <div class="card">
                         <h2 class="card__title">Прибыль месяц к месяцу</h2>
                         <p class="card__sub">ПМкМ — изменение чистой прибыли</p>
-                        <MonthlyChangesTable v-if="analysisMock" :analysis="analysisMock" />
-                        <div v-else class="state-msg" style="padding: 20px 0;">Ожидание данных...</div>
+                        <MonthlyChangesTable :analysis="analysisMock" :labels="monthLabels" />
                     </div>
                 </div>
                 <div class="card card--wide" v-if="analysisFull">
@@ -51,13 +51,13 @@
                             </p>
                         </div>
                     </div>
-                    <ForecastChart :analysis="analysisFull" />
+                    <ForecastChart :analysis="analysisFull" :history-labels="historyLabels"
+                        :forecast-labels="forecastLabels" />
                     <div class="forecast-stats">
                         <div>
                             <div class="forecast-stats__label">Уравнение тренда</div>
                             <div class="forecast-stats__value">
-                                y = {{ formatCompact(analysisFull.intercept) }} + {{ formatCompact(analysisFull.slope)
-                                }}·x
+                                {{ trendEquation }}
                             </div>
                         </div>
                         <div>
@@ -67,7 +67,9 @@
                             </div>
                         </div>
                         <div>
-                            <div class="forecast-stats__label">Прогноз на сентябрь</div>
+                            <div class="forecast-stats__label">
+                                Прогноз на {{ forecastLabels[5] || '—' }}
+                            </div>
                             <div class="forecast-stats__value"
                                 :class="{ 'forecast-stats__value--negative': analysisFull.forecast[5].y < 0 }">
                                 {{ formatRub(analysisFull.forecast[5].y) }}
@@ -103,15 +105,32 @@ watch(
     () => companyStore.currentCompany?.id,
     (newId) => {
         if (newId) {
-            financesStore.fetchFinances(companyStore.currentCompany!.slug)
+            financesStore.fetchFinances(companyStore.currentCompany!.id)
         }
     },
     { immediate: true }
 )
 
-const revenueData = computed(() => financesStore.finances?.months.map(m => m.revenue) || [])
-const profitData = computed(() => financesStore.finances?.months.map(m => m.profit) || [])
 const monthLabels = computed(() => financesStore.finances?.months.map(m => new Date(m.month).toLocaleString('ru-RU', { month: 'short' })) || [])
+
+const historyLabels = computed(() =>
+    financesStore.finances?.months.map(m =>
+        new Date(m.month).toLocaleString('ru-RU', { month: 'short' })
+    ) || []
+)
+
+const forecastLabels = computed(() => {
+    const months = financesStore.finances?.months
+    if (!months || !months.length) return []
+    const last = new Date(months[months.length - 1].month)
+    const labels: string[] = []
+    for (let i = 1; i <= 6; i++) {
+        const d = new Date(last)
+        d.setMonth(d.getMonth() + i)
+        labels.push(d.toLocaleString('ru-RU', { month: 'short' }))
+    }
+    return labels
+})
 
 const analysisMock = computed<ProfileAnalysis | null>(() => {
     const f = financesStore.finances
@@ -141,6 +160,16 @@ const strategyTitle = computed(() => {
     if (s === 'growth') return 'Нарастить выручку'
     if (s === 'balance') return 'Найти баланс'
     return '—'
+})
+
+const trendEquation = computed(() => {
+    if (!analysisFull.value) return ''
+    const intercept = formatCompact(analysisFull.value.intercept)
+    const slope = analysisFull.value.slope
+    const slopeAbs = formatCompact(Math.abs(slope))
+    const sign = slope >= 0 ? '+' : '−'
+    
+    return `y = ${intercept} ${sign} ${slopeAbs}·x`
 })
 
 const analysisFull = computed<ProfileAnalysis | null>(() => {

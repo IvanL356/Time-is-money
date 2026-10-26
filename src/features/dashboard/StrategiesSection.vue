@@ -48,8 +48,7 @@ function onSelect(id: StrategyId): void {
 }
 
 function getProductName(strategyId: StrategyId): string {
-    const productId = STRATEGY_TO_PRODUCT[strategyId]
-    return PRODUCTS.find(p => p.id === productId)?.name || ''
+    return PRODUCTS.find(p => p.tags.includes(strategyId))?.name || ''
 }
 </script>
 
@@ -61,6 +60,11 @@ function getProductName(strategyId: StrategyId): string {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 16px;
+    gap: 8px;
+    @include media-sm {
+        flex-direction: column;
+        align-items: start;
+    }
 }
 
 .strategies__title {
@@ -98,6 +102,8 @@ function getProductName(strategyId: StrategyId): string {
     padding: 20px;
     color: var(--color-ink);
     transition: all 0.18s ease;
+    display: flex;
+    flex-direction: column;
 
     &:hover {
         border-color: var(--color-ink-soft);
@@ -133,6 +139,9 @@ function getProductName(strategyId: StrategyId): string {
     line-height: 1.5;
     margin-bottom: 16px;
     min-height: 54px;
+    @include media-md {
+        min-height: 0px;
+    }
 }
 
 .strategy__rec {
@@ -151,8 +160,10 @@ function getProductName(strategyId: StrategyId): string {
     padding: 6px 12px;
     background: var(--color-bg-muted);
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 500;
     color: var(--color-ink-soft);
+    margin-top: auto;
+    width: fit-content;
 }
 </style>

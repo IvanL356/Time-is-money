@@ -2,51 +2,46 @@
     <table class="mom-table">
         <thead>
             <tr>
-                <th>
-                    Месяц
-                </th>
-                <th>
-                    Выручка
-                </th>
-                <th>
-                    Прибыль
-                </th>
-                <th>
-                    ПМкМ
-                </th>
+                <th>Месяц</th>
+                <th>Выручка</th>
+                <th>Прибыль</th>
+                <th>ПМкМ</th>
             </tr>
         </thead>
         <tbody>
             <tr v-for="(change, i) in analysis.monthlyChanges" :key="i">
+                <td>{{ HISTORY_MONTHS[i] || '—' }}</td>
                 <td>
-                    {{ HISTORY_MONTHS[i] }}
-                </td>
-                <td>
-                    {{ formatCompact(analysis.revenue[i]) }}
+                    <NumberFlow :value="analysis.revenue[i]" locales="ru-RU"
+                        :format="{ notation: 'compact', maximumFractionDigits: 1 }" />
                 </td>
                 <td :class="{ 'mom-table__neg': analysis.profit[i] < 0 }">
-                    {{ formatCompact(analysis.profit[i]) }}
+                    <NumberFlow :value="analysis.profit[i]" locales="ru-RU"
+                        :format="{ notation: 'compact', maximumFractionDigits: 1 }" />
                 </td>
                 <td>
                     <span class="pill" :class="statusClass(change)">
                         <i class="fa-solid" :class="statusIcon(change)" aria-hidden="true" />
-                        {{ formatPercent(change) }}
+                        <NumberFlow :value="change" locales="ru-RU"
+                            :format="{ style: 'percent', maximumFractionDigits: 1, signDisplay: 'always' }" />
                     </span>
                 </td>
             </tr>
             <tr class="mom-table__total">
+                <td>Среднее</td>
                 <td>
-                    Среднее
+                    <NumberFlow :value="analysis.averageRevenue" locales="ru-RU"
+                        :format="{ notation: 'compact', maximumFractionDigits: 1 }" />
                 </td>
                 <td>
-                    {{ formatCompact(analysis.averageRevenue) }}
+                    <NumberFlow :value="analysis.averageProfit" locales="ru-RU"
+                        :format="{ notation: 'compact', maximumFractionDigits: 1 }" />
                 </td>
                 <td>
-                    {{ formatCompact(analysis.averageProfit) }}
-                </td>
-                <td>
-                    <span class="pill" :class="analysis.averageMonthlyChange >= 0 ? 'pill--positive' : 'pill--negative'">
-                        {{ formatPercent(analysis.averageMonthlyChange) }}
+                    <span class="pill"
+                        :class="analysis.averageMonthlyChange >= 0 ? 'pill--positive' : 'pill--negative'">
+                        <NumberFlow :value="analysis.averageMonthlyChange" locales="ru-RU"
+                            :format="{ style: 'percent', maximumFractionDigits: 1, signDisplay: 'always' }" />
                     </span>
                 </td>
             </tr>
@@ -55,8 +50,8 @@
 </template>
 
 <script setup lang="ts">
+import NumberFlow from '@number-flow/vue'
 import { HISTORY_MONTHS } from '@/data/profiles'
-import { formatCompact, formatPercent } from '@/lib/format'
 import type { ProfileAnalysis } from '@/types/company'
 
 defineProps<{ analysis: ProfileAnalysis }>()
@@ -87,14 +82,14 @@ function statusIcon(change: number): string {
         text-align: left;
         font-size: 11px;
         font-weight: 400;
-        color: $color-ink-soft;
+        color: var(--color-ink-soft);
         padding: 0 0 12px;
-        border-bottom: 1px solid $color-line;
+        border-bottom: 1px solid var(--color-line);
     }
 
     td {
         padding: 11px 0;
-        border-bottom: 1px solid $color-line;
+        border-bottom: 1px solid var(--color-line);
     }
 
     th:not(:first-child),
@@ -107,7 +102,7 @@ function statusIcon(change: number): string {
     }
 
     &__neg {
-        color: $color-negative;
+        color: var(--color-negative);
     }
 
     &__total td {
@@ -125,15 +120,15 @@ function statusIcon(change: number): string {
     font-weight: 500;
 
     &--positive {
-        color: $color-positive;
+        color: var(--color-positive);
     }
 
     &--negative {
-        color: $color-negative;
+        color: var(--color-negative);
     }
 
     &--neutral {
-        color: $color-ink-soft;
+        color: var(--color-ink-soft);
     }
 
     i {

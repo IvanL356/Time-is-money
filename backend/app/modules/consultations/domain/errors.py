@@ -1,13 +1,23 @@
-from app.core.errors import AppError, NotFound
+from app.core.errors import AppError, Conflict, NotFound, PermissionDenied
+
+
+class GuestSessionDisabled(PermissionDenied):
+    code = "guest_session_disabled"
+    detail = "Гостевой режим выключен — войдите в кабинет"
 
 
 class ConsultationNotFound(NotFound):
-    """И для несуществующего чата, и для чата другой гостевой сессии."""
+    """И для несуществующей, и для чужой консультации."""
 
-    code = "chat_not_found"
-    detail = "Диалог не найден"
+    code = "consultation_not_found"
+    detail = "Консультация не найдена"
 
 
 class ConsultationCompanyRequired(AppError):
-    code = "chat_company_required"
-    detail = "Стратегию можно выбрать только в диалоге о компании: совет строится по её показателям"
+    code = "consultation_company_required"
+    detail = "Стратегию можно выбрать только в консультации о компании: совет строится по её показателям"
+
+
+class LoanParamsIncomplete(Conflict):
+    code = "loan_params_incomplete"
+    detail = "Ассистент ещё не понял сумму, срок и цель кредита — напишите их в чате"

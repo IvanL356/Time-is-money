@@ -1,15 +1,11 @@
-from pathlib import Path
-
-from fastapi import FastAPI
-from httpx import ASGITransport, AsyncClient
-
-from app.main import SpaStaticFiles
+from httpx import AsyncClient
 
 
-async def test_validation_errors_are_readable(client: AsyncClient):
+async def test_validation_errors_are_readable(demo_client: AsyncClient, companies: dict):
     # Незаполненная форма подбора: сумма 0, пустой срок, цель не выбрана
+    company = companies["ООО «СтройДом»"]
     draft = {"amount": 0, "term_months": "", "purpose": ""}
-    resp = await client.post("/api/companies/build/recommendations", json=draft)
+    resp = await demo_client.post(f"/api/v1/companies/{company['id']}/recommendations", json=draft)
 
     assert resp.status_code == 422
     body = resp.json()
@@ -20,63 +16,36 @@ async def test_validation_errors_are_readable(client: AsyncClient):
     assert "purpose — допустимые значения: 'cash_gap'" in body["detail"]
 
 
-async def test_broken_json(guest: AsyncClient):
-    resp = await guest.post(
-        "/assistant/chats", content="{broken", headers={"Content-Type": "application/json"}
+async def test_broken_json_and_bad_email(client: AsyncClient):
+    resp = await client.post(
+        "/api/v1/auth/register", content="{broken", headers={"Content-Type": "application/json"}
     )
     assert resp.status_code == 422
     assert resp.json()["detail"] == "Проверьте данные: некорректный JSON"
 
+    resp = await client.post(
+        "/api/v1/auth/register", json={"email": "not-an-email", "password": "secret123", "full_name": "Анна"}
+    )
+    assert resp.json()["errors"] == [{"field": "email", "message": "некорректный email"}]
+
 
 async def test_builtin_errors_have_code_and_russian_detail(client: AsyncClient):
-    resp = await client.get("/assistant/chats")  # без гостевой сессии
+    resp = await client.get("/api/v1/companies")  # без токена
     assert resp.status_code == 401
-    assert resp.json() == {
-        "code": "guest_session_required",
-        "detail": "Нужна гостевая сессия: получите токен в POST /assistant/guest-session",
-    }
+    assert resp.json() == {"code": "not_authenticated", "detail": "Требуется авторизация"}
     assert resp.headers["www-authenticate"] == "Bearer"
 
-    resp = await client.get("/api/no-such-path")
+    resp = await client.get("/api/v1/no-such-path")
     assert resp.status_code == 404
     assert resp.json() == {"code": "path_not_found", "detail": "Адрес не найден"}
 
-    resp = await client.delete("/api/credits/products")
+    resp = await client.delete("/api/v1/credits/products")
     assert resp.status_code == 405
     assert resp.json()["code"] == "method_not_allowed"
     assert "GET" in resp.headers["allow"]
 
 
-async def test_removed_applications_api_is_gone(client: AsyncClient):
-    # Модуль заявок удалён: старые адреса не отвечают
-    assert (await client.get("/api/applications")).status_code == 404
-    assert (await client.post("/api/companies/build/applications", json={})).status_code == 404
-
-
-async def test_datetimes_are_utc_with_z(guest: AsyncClient, companies: dict):
-    # Без «Z» браузер прочитал бы время как местное и сдвинул на часовой пояс
-    chat = (await guest.post("/assistant/chats", json={"company_id": "shop"})).json()
-    url = f"/assistant/chats/{chat['id']}"
-    await guest.post(f"{url}/messages", json={"content": "Нужно 2 млн"})
-    history = (await guest.get(f"{url}/messages")).json()
-    stored = (await guest.get(url)).json()
-
-    timestamps = [companies["shop"]["created_at"], stored["created_at"], stored["updated_at"]]
-    timestamps += [message["created_at"] for message in history]  # прочитаны обратно из БД
-    assert all(value.endswith("Z") for value in timestamps), timestamps
-
-
-async def test_frontend_routes_fall_back_to_index(tmp_path: Path):
-    """Монолит отдаёт собранный фронтенд: адрес страницы SPA — index.html, ассеты — как есть."""
-    (tmp_path / "assets").mkdir()
-    (tmp_path / "index.html").write_text("<div id=app></div>", encoding="utf-8")
-    (tmp_path / "assets" / "app.js").write_text("console.log(1)", encoding="utf-8")
-    site = FastAPI()
-    site.mount("/", SpaStaticFiles(directory=tmp_path, html=True))
-
-    async with AsyncClient(transport=ASGITransport(app=site), base_url="http://test") as browser:
-        for page in ("/", "/cabinet/products", "/assistant"):
-            resp = await browser.get(page)
-            assert (resp.status_code, resp.text) == (200, "<div id=app></div>"), page
-        assert (await browser.get("/assets/app.js")).text == "console.log(1)"
-        assert (await browser.get("/assets/missing.js")).status_code == 404
+async def test_no_global_applications_list(demo_client: AsyncClient):
+    # Заявки — внутри компании (/companies/{id}/applications); общего списка всех заявок нет
+    resp = await demo_client.get("/api/v1/applications")
+    assert (resp.status_code, resp.json()["code"]) == (404, "path_not_found")

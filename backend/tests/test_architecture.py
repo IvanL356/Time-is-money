@@ -10,8 +10,8 @@ APP = Path(__file__).resolve().parent.parent / "app"
 MODULES = sorted(p.name for p in (APP / "modules").iterdir() if p.is_dir() and not p.name.startswith("_"))
 LAYERS = ("api", "application", "domain", "infrastructure")
 WEB = ("fastapi", "starlette")
-# Единственное разрешённое обращение к api чужого модуля — гостевая сессия запроса (CurrentGuest)
-AUTH_CONTRACT = "app.modules.guests.api.dependencies"
+# Единственное разрешённое обращение к api чужого модуля — проверка входа (CurrentUser)
+AUTH_CONTRACT = "app.modules.identity.api.dependencies"
 
 
 def imports_of(path: Path) -> list[str]:
@@ -76,6 +76,25 @@ def test_core_and_integrations_know_nothing_about_modules():
             assert bad == [], f"{path.relative_to(APP)}: {bad}"
 
 
+def test_product_code_does_not_depend_on_mocks_or_synthetic_data():
+    """Внешние источники бэкенд знает только по HTTP; синтетический мир — только команда
+    заливки демо-данных (app/cli). Мок-сервисы, в свою очередь, не лезут в код бэкенда."""
+    for folder in ("modules", "core", "integrations"):
+        for path in (APP / folder).rglob("*.py"):
+            bad = [name for name in imports_of(path) if starts(name, "mocks", "synthetic")]
+            assert bad == [], f"{path.relative_to(APP)}: {bad}"
+    for path in (APP.parent / "mocks").rglob("*.py"):
+        assert [name for name in imports_of(path) if starts(name, "app")] == [], path.name
+
+
+def test_scoring_does_not_know_credit_decisions():
+    """Кейс: скоринг даёт только оценку риска, решение принимает отдельная кредитная логика.
+    decisions может читать результат scoring, обратного направления нет."""
+    for path in (APP / "modules" / "scoring").rglob("*.py"):
+        bad = [name for name in imports_of(path) if starts(name, "app.modules.decisions")]
+        assert bad == [], f"{path.relative_to(APP)}: {bad}"
+
+
 def test_modules_depend_on_each_other_without_cycles():
     graph: dict[str, set[str]] = {module: set() for module in MODULES}
     for module, _layer, path in module_files():
@@ -99,7 +118,8 @@ def test_modules_depend_on_each_other_without_cycles():
 
     for module in MODULES:
         visit(module, [])
-    # Ожидаемый порядок: guests и companies — основа, консультации — вершина
-    assert graph["companies"] == set()
-    assert graph["guests"] == set()
+    # Ожидаемый порядок: журнал аудита — сквозной и ни от кого не зависит; identity и companies —
+    # основа (companies пишут в журнал), консультации — вершина
+    assert graph["audit"] == set()
+    assert graph["companies"] <= {"audit"}
     assert "consultations" not in set().union(*(graph[m] for m in MODULES if m != "consultations"))

@@ -8,11 +8,19 @@ from sqlalchemy import MetaData, pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
+from app.core.models_registry import load_all_models
+
+
+def import_models() -> list[str]:
+    """Модели ядра и всех модулей — в metadata (тот же загрузчик, что у воркера)."""
+    return load_all_models()
+
 
 def run_migrations(database_url: str, target_metadata: MetaData, version_table: str) -> None:
     config = context.config
     if config.config_file_name is not None:
-        fileConfig(config.config_file_name)
+        # Не выключать логгеры приложения: миграции запускаются и внутри тестов
+        fileConfig(config.config_file_name, disable_existing_loggers=False)
 
     def include_name(name: str | None, type_: str, _parent_names: dict) -> bool:
         # autogenerate видит только таблицы моделей: служебные таблицы Data и старую

@@ -24,4 +24,5 @@ async def list_products(
 
 @router.get("/products/{product_id}", response_model=CreditProductData)
 async def get_product(product_id: uuid.UUID, session: CatalogDb):
+    """Кредитный продукт с условиями: суммы, сроки, ставки, требования к бизнесу."""
     return await services.get_product(session, product_id)

@@ -1,0 +1,37 @@
+meta {
+  name: Черновик заявки
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/companies/{{companyS1}}/applications
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{ownerToken}}
+}
+
+body:json {
+  {
+    "product_slug": "working-capital",
+    "amount": 5000000,
+    "term_months": 24,
+    "purpose": "working_capital"
+  }
+}
+
+script:post-response {
+  bru.setVar("applicationS1", res.body.id);
+}
+
+tests {
+  test("ответ 201", function () {
+    expect(res.status).to.equal(201);
+  });
+  test("статус заявки draft", function () {
+    expect(res.body.status.code).to.equal("draft");
+  });
+}

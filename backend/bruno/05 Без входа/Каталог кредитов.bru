@@ -1,0 +1,17 @@
+meta {
+  name: Каталог кредитов
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/credits/products
+  body: none
+  auth: none
+}
+
+tests {
+  test("ответ 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

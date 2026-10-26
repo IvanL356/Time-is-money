@@ -1,0 +1,28 @@
+meta {
+  name: Отправить заявку
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/applications/{{applicationS1}}/submit
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{ownerToken}}
+}
+
+tests {
+  test("ответ 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("статус заявки pre_approved", function () {
+    expect(res.body.status.code).to.equal("pre_approved");
+  });
+}
+
+docs {
+  Банк сразу проверяет заявку, собирает сведения, оценивает риск и принимает решение — итог в ответе.
+}

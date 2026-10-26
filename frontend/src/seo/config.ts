@@ -21,5 +21,4 @@ export interface SitemapRoute {
 export const SITEMAP_ROUTES: SitemapRoute[] = [
     { path: '/cabinet/dashboard', changefreq: 'weekly', priority: 1.0 },
     { path: '/cabinet/products', changefreq: 'weekly', priority: 0.9 },
-    { path: '/assistant', changefreq: 'weekly', priority: 0.9 },
 ]

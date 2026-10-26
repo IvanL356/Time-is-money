@@ -1,0 +1,21 @@
+meta {
+  name: Очередь менеджера
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/bank/applications?assignee=none
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{managerToken}}
+}
+
+tests {
+  test("ответ 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

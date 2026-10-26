@@ -1,0 +1,34 @@
+meta {
+  name: Черновик S4
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/companies/{{companyS4}}/applications
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{ownerToken}}
+}
+
+body:json {
+  {
+    "product_slug": "working-capital",
+    "amount": 6000000,
+    "term_months": 18,
+    "purpose": "working_capital"
+  }
+}
+
+script:post-response {
+  bru.setVar("applicationS4", res.body.id);
+}
+
+tests {
+  test("ответ 201", function () {
+    expect(res.status).to.equal(201);
+  });
+}

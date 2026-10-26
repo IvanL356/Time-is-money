@@ -6,42 +6,42 @@
 ![Pinia](https://img.shields.io/badge/Pinia-2.3-ffd859?logo=pinia&logoColor=000)
 ![Vitest](https://img.shields.io/badge/Vitest-2.1-6e9f18?logo=vitest&logoColor=white)
 
-**Единый кредитный портал для малого и микробизнеса: финансовая аналитика, подбор кредита и ИИ-ассистент.**
+> [!WARNING]
+> **Статус проекта (Интеграция с API)**
+> Фронтенд полностью интегрирован с реальными эндпоинтами дашборда (`/finances`) и подбора кредитов (`/recommendations`).
+> Эндпоинты для создания заявок (`/applications`), уведомлений и решений менеджера в текущей версии бэкенда отсутствуют.
+> Для сквозной проверки логики реализован **Mock-режим**, сохраняющий данные в `sessionStorage`. 
+> Для переключения на реальный API достаточно изменить флаг `USE_MOCK_FALLBACK = false` в `src/stores/application.ts`, когда бэкенд будет готов.
 
-SPA на Vue 3 с тремя публичными разделами - «Деловой кабинет» (дашборд с прогнозом прибыли и предодобренными офферами), «Кредитные продукты» (калькулятор + офферы + встроенный чат), «Кредитный ассистент» (лендинг + чат). Ассистент работает с реальным Python/FastAPI-бэкендом, но имеет полноценный mock-режим для локальной разработки без зависимостей.
+**Единый кредитный портал для малого и микробизнеса: от аналитики до выдачи кредита.**
 
-- **Production**: _появится после деплоя_
-- **Staging**: _появится после деплоя_
+SPA на Vue 3 с тремя ролями:
+- **Клиент (Предприниматель)**: аналитика выручки, подбор кредита, создание заявки, загрузка документов, подписание.
+- **Менеджер банка**: очередь ручной проверки, скоринг рисков, принятие решений.
+- **Аналитик**: журнал аудита с проверкой хешей, правила скоринга.
 
 > [!NOTE]
-> Это фронтенд-часть проекта. Бэкенд развёрнут отдельно. В репозитории фронта есть mock-режим, который позволяет полностью протестировать UI без запуска бэкенда.
+> Модуль заявок работает на реальном API (FastAPI). ИИ-ассистент («Виктор») временно работает в режиме фолбэка до исправления контракта ML на стороне бэкенда.
 
 ## 📋 Содержание
 
 - [🛠️ Технологический стек](#tech-stack)
-- [📋 Требования для запуска](#requirements)
-- [⚙️ Установка и запуск (локально)](#install)
-- [🔌 API-контракт](#api)
+- [⚙️ Установка и запуск](#install)
 - [🎭 Mock-режим](#mock)
 - [🏗️ Структура проекта](#architecture)
-- [🔍 SEO](#seo)
 - [🧪 Тестирование](#tests)
-- [📦 Скрипты](#scripts)
-- [🌍 Переменные окружения](#env)
 - [✅ Что реализовано](#done)
 - [🎯 План по улучшению](#roadmap)
-- [📚 Документация](#docs)
-- [📬 Контакты](#contacts)
 
 <a id="tech-stack"></a>
 ## 🛠️ Технологический стек
 
-### Runtime
-- **Vue 3.5** (Composition API + `<script setup>`)
-- **TypeScript 5.7** (strict mode)
-- **Vite 6** (сборка, HMR, dev-сервер)
-- **Vue Router 4.5** (lazy-loaded routes, hash-behavior, scroll)
-- **Pinia 2.3** (setup-stores)
+- **Vue 3.5** + **TypeScript** + **Vite 6**
+- **Pinia** (управление состоянием), **Vue Router 4.5**
+- **Axios** (интерсепторы для JWT, Idempotency-Key)
+- **Chart.js** + **NumberFlow** (анимированные графики и цифры)
+- **@unhead/vue** (SEO, JSON-LD)
+- **Playwright** (E2E-тесты)
 
 ### HTTP и данные
 - **Axios 1.7** - гостевой http-клиент для `/assistant/*`
@@ -137,7 +137,13 @@ Preview поднимается на http://localhost:4173.
 <a id="api"></a>
 ## 🔌 API-контракт
 
-Фронт работает только с **чат-эндпоинтами** и **гостевой сессией**. Вся финансовая аналитика - клиентская (мок-данные из `src/data/profiles.ts`).
+Фронтенд интегрирован с реальным бэкендом по трем основным направлениям:
+1. **Дашборд:** `GET /api/companies` и `GET /api/companies/{id}/finances` (реальные данные).
+2. **Подбор кредита:** `POST /api/companies/{id}/recommendations` (реальный скоринг).
+3. **Чат:** `POST /assistant/*` (через гостевую сессию).
+
+> [!NOTE]
+> **Модуль заявок (applications), уведомлений и решений менеджера** работает на моках (подробнее в разделе "Mock-режим").
 
 ### Гостевая сессия (без авторизации)
 
@@ -265,78 +271,86 @@ Response 200:
 
 ```text
 alfa-credit-portal/
-├── public/                           # Статика
-│   ├── favicon.svg
-│   ├── og-image.png                  # OG PNG
-│   ├── robots.txt                    # Генерируется на prebuild
-│   └── sitemap.xml                   # Генерируется на prebuild
-├── scripts/
-│   └── generate-sitemap.mjs          # Sitemap + robots
+├── public/                           # Статика (favicon, og-image, sitemap, robots)
+├── scripts/                          # Скрипты генерации (sitemap)
+├── tests/                            # E2E тесты Playwright (happy-path.spec.ts)
 ├── src/
 │   ├── api/
 │   │   ├── assistant.ts              # HTTP-клиент чата + recovery
-│   │   ├── assistant.mock.ts         # Mock-сценарии
+│   │   ├── assistant.mock.ts         # Mock-сценарии чата
 │   │   ├── errors.ts                 # ApiError + типы + isRetryable
-│   │   └── http.ts                   # Axios instance (CSRF, /api proxy)
+│   │   └── http.ts                   # Axios instance (JWT, Idempotency-Key)
 │   ├── app/
 │   │   ├── App.vue                   # <RouterView />
 │   │   ├── layouts/
-│   │   │   └── DefaultLayout.vue     # Шапка с табами + outlet
+│   │   │   └── DefaultLayout.vue     # Умная шапка (зависит от роли) + уведомления
 │   │   └── router/
-│   │       └── index.ts              # Lazy-loaded routes
+│   │       └── index.ts              # Роутинг с защитой по ролям (Guards)
 │   ├── assets/
 │   │   └── fonts/                    # Alfa Interface Sans + Styrene UI
 │   ├── data/
-│   │   ├── profiles.ts               # PROFILES, SPHERES, STRATEGIES
-│   │   ├── products.ts               # PRODUCTS, RECOMMENDED_PRODUCTS
-│   │   └── index.ts
+│   │   ├── profiles.ts               # Мок-данные старых профилей
+│   │   └── products.ts               # Каталог продуктов
 │   ├── directives/
-│   │   └── pressEffect.ts            # Глобальный плагин пружин нажатия
+│   │   └── pressEffect.ts            # Плагин пружин нажатия кнопок
 │   ├── features/
+│   │   ├── application/
+│   │   │   └── FileUpload.vue        # Drag-and-Drop загрузка файлов
 │   │   ├── calculator/
 │   │   │   └── LoanCalculator.vue    # Аннуитетный + дифференцированный
 │   │   ├── chat/
-│   │   │   ├── ChatDetails.vue       # Bottom-sheet с payload
+│   │   │   ├── ChatDetails.vue       # Детали подбора (модалка)
 │   │   │   └── ChatWindow.vue        # Полный UI чата
 │   │   └── dashboard/
-│   │       ├── ForecastChart.vue     # Line + полоса прогноза
-│   │       ├── KpiCard.vue
+│   │       ├── ForecastChart.vue     # График прогноза
+│   │       ├── KpiCard.vue           # Карточки с NumberFlow
 │   │       ├── MonthlyChangesTable.vue
 │   │       ├── OffersGrid.vue
-│   │       ├── RevenueChart.vue      # Bar chart
+│   │       ├── RevenueChart.vue      # График выручки
 │   │       └── StrategiesSection.vue
 │   ├── lib/
 │   │   ├── calculations.ts           # Регрессия, скоринг, платежи
-│   │   ├── format.ts                 # formatRub, formatCompact, formatPercent
-│   │   └── index.ts
+│   │   └── format.ts                 # Форматирование чисел
 │   ├── pages/
-│   │   ├── assistant/
-│   │   │   └── AssistantPage.vue     # Лендинг + чат + калькулятор
+│   │   ├── analyst/
+│   │   │   └── AuditView.vue         # Журнал аудита
+│   │   ├── auth/
+│   │   │   └── LoginPage.vue         # Экран входа
 │   │   ├── cabinet/
-│   │   │   ├── CabinetPage.vue       # Обёртка + подтабы
-│   │   │   └── views/
-│   │   │       ├── DashboardView.vue
-│   │   │       └── ProductsView.vue
-│   │   └── not-found/
-│   │       └── NotFoundPage.vue
+│   │   │   ├── ApplicationView.vue   # Карточка заявки клиента
+│   │   │   ├── DashboardView.vue     # Дашборд с графиками
+│   │   │   └── ProductsView.vue      # Подбор кредита + чат
+│   │   ├── manager/
+│   │   │   ├── DecisionModal.vue     # Модалка решения менеджера
+│   │   │   ├── ManagerApplicationView.vue
+│   │   │   └── QueueView.vue         # Очередь заявок
+│   │   ├── not-found/
+│   │   │   └── NotFoundPage.vue
+│   │   └── shared/
+│   │       └── RulesView.vue         # Правила скоринга
 │   ├── seo/
-│   │   ├── config.ts                 # SITE_NAME, SITEMAP_ROUTES, PUBLIC_URL
-│   │   ├── schemas.ts                # Функции-строители JSON-LD
+│   │   ├── config.ts
+│   │   ├── schemas.ts
 │   │   ├── useJsonLd.ts
-│   │   ├── usePageMeta.ts
-│   │   └── index.ts
+│   │   └── usePageMeta.ts
 │   ├── stores/
-│   │   ├── cabinet.ts                # selectedProfileId + strategy
-│   │   └── chat.ts                   # Сообщения, статус, errorKind
+│   │   ├── application.ts            # Заявки + Mock-логика
+│   │   ├── auth.ts                   # JWT и роли
+│   │   ├── cabinet.ts                # Старый стор профилей
+│   │   ├── chat.ts                   # Стор чата
+│   │   ├── company.ts                # Список компаний из API
+│   │   ├── finances.ts               # Финансы из API с кешем
+│   │   ├── notification.ts           # Уведомления
+│   │   └── theme.ts                  # Темная/светлая тема
 │   ├── styles/
-│   │   ├── _base.scss                # Reset, типографика, .btn
-│   │   ├── _fonts.scss               # @font-face
-│   │   ├── _mixins.scss              # @forward variables + медиа-миксины
-│   │   ├── _variables.scss           # Токены (цвета, шрифты, брейкпоинты)
-│   │   └── main.scss                 # Точка входа
+│   │   ├── _base.scss
+│   │   ├── _fonts.scss
+│   │   ├── _mixins.scss
+│   │   ├── _variables.scss
+│   │   └── main.scss
 │   ├── types/
-│   │   ├── chat.ts                   # ChatMessage, AssistantMessagePayload
-│   │   └── company.ts                # CompanyProfile, CreditOffer, ForecastPoint
+│   │   ├── chat.ts
+│   │   └── company.ts
 │   ├── env.d.ts
 │   └── main.ts
 ├── .env.example
@@ -344,9 +358,14 @@ alfa-credit-portal/
 ├── .prettierrc.json
 ├── index.html
 ├── package.json
-├── tsconfig.json / tsconfig.app.json / tsconfig.node.json
+├── playwright.config.ts              # Конфиг E2E тестов
+├── tsconfig.json
 ├── vite.config.ts
 ├── vitest.config.ts
+├── ARCHITECTURE.md
+├── BACKEND_TASKS.md                  # Задачи для бэкенд-разработчика
+├── BACKLOG.md
+├── OPERATIONS.md
 └── README.md
 ```
 
@@ -509,12 +528,22 @@ VITE_PUBLIC_URL=http://localhost:5173
 - [x] Git-ready `.gitignore`
 
 ### Функциональность
-- [x] **Дашборд**: KPI, выручка/прибыль bar-chart, таблица ПМкМ, регрессионный прогноз line-chart с полосой ±1.96σ, 3 стратегии
+- [x] **Дашборд**: реальные данные (`/finances`), графики (Chart.js), анимации цифр (NumberFlow).
 - [x] **Продукты**: 6 предодобренных кредитных офферов с нагрузкой на прибыль, калькулятор (аннуитет + дифференцированный), интеграция «калькулятор -> чат»
 - [x] **Ассистент**: лендинг + чат + калькулятор
 - [x] **Чат**: восстановление после 401, retry, офлайн-детект, errorKind + hint, bottom-sheet «Детали подбора», авто-скролл, стрелка вниз со счётчиком новых, пружинная физика кнопок
 - [x] **Смена компании** - пересоздаёт чат с правильным `company_id`
 - [x] **Mock-режим** со сценариями + спец-команды для тестирования ошибок
+- [x] **Кабинет Менеджера**: Очередь заявок, карточка риска, модалка принятия решения.
+- [x] **Кабинет Аналитика**: Журнал аудита с проверкой хешей.
+- [x] **Заявки**: Полный цикл E2E (создание -> отправка -> менеджер -> подписание -> выдача).
+- [x] **Авторизация**: JWT-токены, защита роутов по ролям (`client`, `manager`, `analyst`).
+- [x] **Дашборд**: реальные данные (`/finances`), графики (Chart.js), анимации цифр (NumberFlow).
+- [x] **Подбор кредита**: интеграция с `/recommendations`, расчет нагрузки и профилей риска.
+- [x] **Графики**: Радар (5 осей) и Торнадо (Было/Стало), синхронизированные с калькулятором.
+- [x] **Загрузка документов**: Multipart-загрузка файлов и удаление.
+- [x] **Уведомления**: Колокольчик с лентой событий и статусом прочтения.
+- [x] **Интеграция с реальным API**: Axios-интерсепторы, обработка `Idempotency-Key`, `ETag`.
 
 ### Качество
 - [x] Vitest: 52+ теста, 99% математики, 100% форматирования, 100% chat store

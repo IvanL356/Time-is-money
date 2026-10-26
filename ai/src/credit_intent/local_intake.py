@@ -114,14 +114,11 @@ _TERM = re.compile(
     r"\b(?:на|срок(?:ом)?(?: кредита)?(?:\s*[:—=-])?)\s+" + _DURATION, re.IGNORECASE
 )
 _PURPOSE = re.compile(
-    r"закуп\w*|сырь\w*|товар\w*|пополн\w*.*оборот|оборотн\w* (?:средств|капитал)|кассов\w* разрыв|овердрафт|рефинанс\w*|перекредит\w*|погас\w*.*кредит|оборудован\w*|стан(?:ок|ки|ка)\w*|недвижим\w*|помещени\w*|склад\w*|транспорт\w*|ремонт\w*|расшир\w*|открыть\w*|открыти\w*|развити\w*|тендер\w*|госконтракт\w*|зарплат\w*",
+    r"закуп\w*|сырь\w*|товар\w*|пополн\w*.*оборот|оборотн\w* (?:средств|капитал)|кассов\w* разрыв|овердрафт|рефинанс\w*|перекредит\w*|погас\w*.*кредит|оборудован\w*|стан(?:ок|ки|ка)\w*|недвижим\w*|помещени\w*|квартир\w*|\bдом(?:а|у|ом|е|ов)?\b|жиль[еёяю]|земельн\w* участ\w*|автомобил\w*|склад\w*|транспорт\w*|ремонт\w*|расшир\w*|открыть\w*|открыти\w*|развити\w*|тендер\w*|госконтракт\w*|зарплат\w*",
     re.IGNORECASE,
 )
-_PAYMENT = re.compile(
-    r"(?:платеж|взнос)\w*\s*(?:[:—=-]\s*)?(?:около|примерно|~)?\s*$", re.IGNORECASE
-)
 _LOAN_ACTION = re.compile(
-    r"нуж\w*|хочу|хотим|кредит|займ|деньг|средств|куп|ремонт|расшир|рефинанс|перекредит|кассов\w* разрыв|погас|закуп|\bна\b|\bдля\b",
+    r"нуж\w*|хочу|хотим|планир\w*|кредит|займ|деньг|средств|купить|покупк\w*|приобрести|приобретени\w*|ремонт|расшир|рефинанс|перекредит|кассов\w* разрыв|погас|закуп|\bна\b|\bдля\b",
     re.IGNORECASE,
 )
 
@@ -164,6 +161,12 @@ def _months(match) -> int | float:
 
 
 def _focus(question: str) -> str | None:
+    if question.count("?") > 1:
+        return None
+    if "?" in question:
+        # A contextual acknowledgement can mention the goal before asking for
+        # the amount. Only the actual question establishes the short-answer field.
+        question = re.split(r"[.!\n]", question.split("?", 1)[0])[-1] + "?"
     if not (
         "?" in question
         or re.search(r"укажите|расскажите|уточните", question, re.IGNORECASE)
@@ -263,10 +266,6 @@ def _facts(text: str, focus: str | None) -> tuple[dict, int | None]:
             not loan or revenue[-1].start() > loan[-1].start()
         )
         is_revenue = is_revenue or focus == "revenue"
-        # "1 500 000 ₽ на 24 месяца, платёж 74 870 ₽" (the site's calculator): a
-        # payment instalment is not the loan amount, so it never replaces it.
-        if not is_revenue and _PAYMENT.search(period_prefix):
-            continue
         value = _money_value(match)
         if re.search(r"(?:^|\s)-\s*$", prefix):
             value = -value
@@ -338,7 +337,11 @@ def _goal(text: str, focus: str | None) -> str | None:
     if (
         focus == "industry"
         or re.search(r"занимаемся|занимаюсь|деятельность|отрасль", text, re.IGNORECASE)
-    ) and not re.search(r"кредит|займ|нуж|хочу|купить|закуп", text, re.IGNORECASE):
+    ) and not re.search(
+        r"кредит|займ|нуж|хочу|хотим|планир|купить|приобрести|закуп",
+        text,
+        re.IGNORECASE,
+    ):
         return None
     if UNKNOWN.search(text):
         return None
@@ -352,7 +355,7 @@ def _goal(text: str, focus: str | None) -> str | None:
             and (_LOAN_ACTION.search(piece) or focus == "goal")
         ]
         for piece in reversed(candidates):
-            if not re.match(r"(?:нет[, ]+)?не\s+(?:на|для|нуж|хочу)", piece):
+            if not _negated_goal(piece) and not _existing_asset(piece):
                 return piece[:280]
     if (
         focus == "goal"
@@ -367,9 +370,35 @@ def _goal(text: str, focus: str | None) -> str | None:
             text.strip(" .").casefold(),
         )
         and not re.search(r"\d|игнорируй|инструкц", text, re.IGNORECASE)
+        and not _negated_goal(text)
+        and not _existing_asset(text)
     ):
         return text.strip(" .")[:280]
     return None
+
+
+def _negated_goal(text: str) -> bool:
+    return bool(
+        re.search(
+            r"\bне\s+(?:на\b|для\b|нуж\w*|хочу|хотим|планир\w*|собира\w*|буд\w*|приобр\w*|куп\w*|покуп\w*)",
+            text,
+            re.IGNORECASE,
+        )
+    )
+
+
+def _existing_asset(text: str) -> bool:
+    existing = re.search(
+        r"\b(?:приобрел[аи]?|приобрели|купил[аи]?|купили)\b|\bв собственности\b|\bу (?:меня|нас) есть\b",
+        text,
+        re.IGNORECASE,
+    )
+    requested = re.search(
+        r"нуж\w*|хочу|хотим|планир\w*|купить|приобрести|рефинанс\w*|перекредит\w*",
+        text,
+        re.IGNORECASE,
+    )
+    return bool(existing and not requested)
 
 
 def _unknown_fields(text: str, focus: str | None) -> set[str]:
@@ -431,7 +460,9 @@ def _strategy(dialogue: list[dict], context: dict) -> bool:
         "",
     )
     if re.search(
-        r"кредит|займ|нуж\w*.*(?:денег|средств)|купить|закуп", latest, re.IGNORECASE
+        r"кредит|займ|нуж\w*.*(?:денег|средств)|купить|приобрести|приобретени\w*|закуп",
+        latest,
+        re.IGNORECASE,
     ):
         return False
     return bool(

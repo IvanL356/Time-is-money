@@ -1,16 +1,23 @@
-import App from '@/app/App.vue'
-import { router } from '@/app/router'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { createHead } from '@unhead/vue/client'
+import { router } from '@/app/router'
+import App from '@/app/App.vue'
 import { PressEffectPlugin } from '@/directives/pressEffect'
+import { useThemeStore } from '@/stores/theme'
 import '@/styles/main.scss'
 
 const app = createApp(App)
+const pinia = createPinia()
 const head = createHead()
 
-app.use(createPinia())
+app.use(pinia)
 app.use(head)
 app.use(PressEffectPlugin)
 app.use(router)
-app.mount('#app')
+
+useThemeStore()
+
+router.isReady().then(() => {
+    app.mount('#app')
+})

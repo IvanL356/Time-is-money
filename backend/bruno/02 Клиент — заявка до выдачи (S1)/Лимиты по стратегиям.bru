@@ -1,0 +1,22 @@
+meta {
+  name: Лимиты по стратегиям
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/v1/companies/{{companyS1}}/recommendations/strategy-limits
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{ownerToken}}
+}
+
+tests {
+  test("ответ 200, три продукта", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.products.length).to.equal(3);
+  });
+}

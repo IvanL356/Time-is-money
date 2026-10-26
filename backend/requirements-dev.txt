@@ -1,3 +1,4 @@
+# Инструменты разработки и проверок (в Docker-образ не входят) — вход для requirements-dev.lock
 -r requirements.txt
 
 pytest==9.1.1

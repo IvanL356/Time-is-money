@@ -148,22 +148,3 @@ def test_strategy_uses_sign_of_actual_financial_result_only():
     assert "финансовый результат отрицательный" in result
     assert "не кредитное решение" in result
     assert not any(character.isdigit() for character in result)
-
-
-def test_strategy_names_company_and_disagreeing_rule_without_numbers():
-    company = {
-        "name": "Кофейня «Зерно»",
-        "activity": "Общественное питание",
-        "recommended_strategy": "growth",
-        "finances": [
-            {"month": "2026-02-01", "revenue": 1_490_000, "profit": 232_000},
-            {"month": "2026-03-01", "revenue": 1_580_000, "profit": 251_000},
-        ],
-    }
-    chosen = strategy_reply({"strategy": "balance", "company": company})
-    assert chosen.startswith("Кофейня «Зерно» — общественное питание. ")
-    assert "советует стратегию «Нарастить выручку», но разберём выбранную «Найти баланс»" in chosen
-    assert not any(character.isdigit() for character in chosen)
-
-    agreed = strategy_reply({"strategy": "growth", "company": company})
-    assert "советует" not in agreed and "прибыль положительная" in agreed

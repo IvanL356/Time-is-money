@@ -1,3 +1,4 @@
+import os
 import socket
 import sqlite3
 from pathlib import Path
@@ -10,12 +11,10 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.cli import db_setup
 from app.cli.db_setup import SetupError, ensure_postgres_database
-from app.cli.seed import seed_companies, seed_credit_products
-from app.core.database import CatalogSessionFactory, CoreSessionFactory, catalog_engine, core_engine
+from app.cli.seed import seed_companies, seed_demo_user
+from app.core.database import CoreSessionFactory, catalog_engine, core_engine
 from app.core.migrations import alembic_config, schema_problem
-from app.modules.catalog.infrastructure.models import CreditProduct
-from app.modules.catalog.infrastructure.seed_data import CREDIT_PRODUCTS
-from app.modules.companies.infrastructure.models import Company, CompanyFinance
+from app.modules.companies.infrastructure.models import CompanyFinance, CompanyMember
 from app.modules.companies.infrastructure.seed_data import DEMO_COMPANIES
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,19 +42,20 @@ def test_switch_env_to_sqlite(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         assert all(line.startswith("# ") for line in active if "postgresql" in line)
 
 
-def test_env_file_created_from_example(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+def test_env_file_created_with_secret(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     env = tmp_path / ".env"
     monkeypatch.setattr(db_setup, "ENV_FILE", env)
     monkeypatch.setattr(db_setup, "ENV_EXAMPLE", ROOT / ".env.example")
 
     db_setup.ensure_env_file()
-    text = env.read_text(encoding="utf-8")
-    assert text == (ROOT / ".env.example").read_text(encoding="utf-8")
-    assert "JWT_SECRET" not in text, "входа по паролю нет — секрет для токенов не нужен"
+    secret = next(
+        line for line in env.read_text(encoding="utf-8").splitlines() if line.startswith("JWT_SECRET=")
+    )
+    assert secret != "JWT_SECRET=change-me" and len(secret) > 50
 
-    env.write_text("ASSISTANT_BACKEND=stub\n", encoding="utf-8")
+    env.write_text("JWT_SECRET=mine\n", encoding="utf-8")
     db_setup.ensure_env_file()
-    assert env.read_text(encoding="utf-8") == "ASSISTANT_BACKEND=stub\n", "существующий .env не трогаем"
+    assert env.read_text(encoding="utf-8") == "JWT_SECRET=mine\n", "существующий .env не трогаем"
 
 
 def test_sqlite_folder_is_created(tmp_path: Path):
@@ -142,27 +142,21 @@ async def test_schema_problem(tmp_path: Path):
 
 async def test_demo_seed_is_idempotent():
     # conftest уже залил демо — повторная заливка обновляет строки, а не дублирует
-    slugs = [company["slug"] for company in DEMO_COMPANIES]
     async with CoreSessionFactory() as session:
-        await seed_companies(session)
-        companies = await session.scalar(select(func.count()).where(Company.slug.in_(slugs)))
-        finances = await session.scalar(
-            select(func.count()).select_from(CompanyFinance).join(Company).where(Company.slug.in_(slugs))
+        user = await seed_demo_user(session)
+        await seed_companies(session, user.id)
+        companies = await session.scalar(
+            select(func.count()).select_from(CompanyMember).where(CompanyMember.user_id == user.id)
         )
+        finances = await session.scalar(
+            select(func.count())
+            .select_from(CompanyFinance)
+            .join(CompanyMember, CompanyMember.company_id == CompanyFinance.company_id)
+            .where(CompanyMember.user_id == user.id)
+        )
+    assert user.email == os.environ["DEMO_USER_EMAIL"]
     assert companies == len(DEMO_COMPANIES)
     assert finances == sum(len(company["finances"]) for company in DEMO_COMPANIES)
-
-
-async def test_demo_catalog_replaces_previous_demo_products():
-    # Продукты прошлого демо-набора (business-card и т. п.) в подборе не участвуют
-    async with CatalogSessionFactory() as session:
-        session.add(CreditProduct(**CREDIT_PRODUCTS[0] | {"slug": "business-card", "name": "Старая карта"}))
-        await session.commit()
-        await seed_credit_products(session)
-        active = set(
-            await session.scalars(select(CreditProduct.slug).where(CreditProduct.is_active.is_(True)))
-        )
-    assert active == {product["slug"] for product in CREDIT_PRODUCTS}
 
 
 # --- Каталог уже существует у Data: миграция его подхватывает, а не пересоздаёт ------------
@@ -206,34 +200,3 @@ def test_catalog_filled_by_data_is_left_as_is(tmp_path: Path):
     migrate_catalog(db)  # повторный запуск безопасен
     with sqlite3.connect(db) as connection:
         assert connection.execute("SELECT count(*), max(extra) FROM credit_products").fetchone() == (2, "y")
-
-
-# --- Прошлая версия с пользователями: миграция сохраняет компании и показатели Data ------------
-
-
-def test_core_upgrade_from_accounts_version_keeps_companies(tmp_path: Path):
-    db = tmp_path / "old_core.db"
-    config = alembic_config("core")
-    config.attributes["url"] = f"sqlite+aiosqlite:///{db.as_posix()}"
-    command.upgrade(config, "c0a1f2e3d4b5")  # схема с users и owner_id
-    with sqlite3.connect(db) as connection:
-        connection.execute(
-            "INSERT INTO users (id, email, password_hash, full_name) VALUES ('u1', 'a@b.c', 'x', 'А')"
-        )
-        connection.execute(
-            "INSERT INTO companies (id, owner_id, legal_form, name, activity) "
-            "VALUES ('c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1', 'u1', 'ip', 'Кофейня «Зерно»', 'Кафе')"
-        )
-        connection.execute(
-            "INSERT INTO company_finances (company_id, month, revenue, profit) "
-            "VALUES ('c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1', '2026-09-01', 100, 10)"
-        )
-
-    command.upgrade(config, "head")
-    with sqlite3.connect(db) as connection:
-        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-        companies = connection.execute("SELECT slug, name FROM companies").fetchall()
-        finances = connection.execute("SELECT count(*) FROM company_finances").fetchone()[0]
-    assert "users" not in tables and "guest_sessions" in tables
-    assert companies == [("company-c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1", "Кофейня «Зерно»")]
-    assert finances == 1

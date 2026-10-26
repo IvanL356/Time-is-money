@@ -1,7 +1,6 @@
 """The backend may resend the same envelope after a transport timeout."""
 
 import multiprocessing
-import os
 import sqlite3
 import stat
 from datetime import UTC, datetime
@@ -227,8 +226,6 @@ def test_private_database_and_default_path(tmp_path, monkeypatch):
     monkeypatch.delenv("CREDIT_EXCHANGE_DB", raising=False)
     store = ExchangeStore()
     assert store.path == tmp_path / ".cache/alfa-credit-intent/exchange.sqlite3"
-    if os.name == "nt":
-        pytest.skip("Windows has no POSIX permission bits; the file lives in the user profile")
     assert stat.S_IMODE(store.path.stat().st_mode) == 0o600
     assert stat.S_IMODE(store.path.parent.stat().st_mode) == 0o700
 

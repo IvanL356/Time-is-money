@@ -57,9 +57,13 @@ class FileTransport:
         request_path = self.requests_dir / f"{request.request_id}.json"
         response_path = self.responses_dir / f"{request.request_id}.json"
 
-        await self.requests_dir.mkdir(parents=True, exist_ok=True)
-        await self.responses_dir.mkdir(parents=True, exist_ok=True)
-        await _write_atomic(request_path, request.model_dump_json(indent=2))
+        try:
+            await self.requests_dir.mkdir(parents=True, exist_ok=True)
+            await self.responses_dir.mkdir(parents=True, exist_ok=True)
+            await _write_atomic(request_path, request.model_dump_json(indent=2))
+        except OSError as exc:  # нет прав на папку обмена и т. п. — как недоступная модель: запасной ответ
+            logger.warning("ML: папка обмена %s недоступна для записи: %s", self.requests_dir, exc)
+            raise MLUnavailable() from exc
         try:
             with anyio.fail_after(self.timeout):
                 response = await self._wait_for_response(response_path)
@@ -102,16 +106,27 @@ async def _unlink_quietly(path: anyio.Path) -> None:
 
 
 class HttpTransport:
-    def __init__(self, base_url: str, timeout: float) -> None:
+    def __init__(self, base_url: str, timeout: float, api_key: str = "") -> None:
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
+        self.headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
 
     async def exchange(self, task: MLTask, payload: dict[str, Any]) -> dict[str, Any]:
         request = _new_request(task, payload)
         try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
+            async with httpx.AsyncClient(timeout=self.timeout, headers=self.headers) as client:
                 response = await client.post(f"{self.base_url}/{task}", json=request.model_dump(mode="json"))
                 response.raise_for_status()
+        except httpx.HTTPStatusError as exc:
+            # Тело ответа — в лог: по нему видно, какое поле модель не приняла (например, 422)
+            logger.warning(
+                "ML: %s на %s (%s): %s",
+                exc.response.status_code,
+                task,
+                request.request_id,
+                exc.response.text[:500],
+            )
+            raise MLUnavailable() from exc
         except httpx.HTTPError as exc:
             logger.warning("ML: HTTP-ошибка на %s (%s): %s", task, request.request_id, exc)
             raise MLUnavailable() from exc
@@ -121,14 +136,16 @@ class HttpTransport:
             raise MLBadResponse() from exc
 
 
-def get_transport() -> MLTransport:
+def get_transport(timeout: float | None = None) -> MLTransport:
+    """timeout — своё время ожидания для задачи (объяснение решения ждём меньше, чем чат)."""
+    timeout = timeout or ml_settings.ML_TIMEOUT_SECONDS
     if ml_settings.ML_TRANSPORT == MLTransportKind.HTTP:
         if not ml_settings.ML_HTTP_URL:
             raise RuntimeError("ML_TRANSPORT=http, но ML_HTTP_URL не задан")
-        return HttpTransport(ml_settings.ML_HTTP_URL, ml_settings.ML_TIMEOUT_SECONDS)
+        return HttpTransport(ml_settings.ML_HTTP_URL, timeout, ml_settings.ML_API_KEY)
     return FileTransport(
         ml_settings.ML_EXCHANGE_DIR,
-        ml_settings.ML_TIMEOUT_SECONDS,
+        timeout,
         ml_settings.ML_POLL_INTERVAL_SECONDS,
         ml_settings.ML_KEEP_EXCHANGE_FILES,
     )

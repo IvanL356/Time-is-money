@@ -1,0 +1,29 @@
+meta {
+  name: Принять предложение
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/applications/{{applicationS1}}/accept
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{ownerToken}}
+}
+
+script:post-response {
+  const hashes = res.body.documents.filter((d) => d.origin === "bank").map((d) => d.sha256);
+  bru.setVar("documentHashes", JSON.stringify(hashes));
+}
+
+tests {
+  test("ответ 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("статус заявки documents_ready", function () {
+    expect(res.body.status.code).to.equal("documents_ready");
+  });
+}

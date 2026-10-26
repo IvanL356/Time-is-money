@@ -11,13 +11,13 @@ from app.core.database import catalog_engine
 
 
 async def test_catalog_is_public(client: AsyncClient):
-    resp = await client.get("/api/credits/products", params={"purpose": "equipment"})
+    resp = await client.get("/api/v1/credits/products", params={"purpose": "equipment"})
     assert resp.status_code == 200
     assert {p["slug"] for p in resp.json()} >= {"leasing"}
 
     product = resp.json()[0]
-    assert (await client.get(f"/api/credits/products/{product['id']}")).json()["slug"] == product["slug"]
-    resp = await client.get(f"/api/credits/products/{uuid.uuid4()}")
+    assert (await client.get(f"/api/v1/credits/products/{product['id']}")).json()["slug"] == product["slug"]
+    resp = await client.get(f"/api/v1/credits/products/{uuid.uuid4()}")
     assert (resp.status_code, resp.json()["code"]) == (404, "credit_product_not_found")
 
 

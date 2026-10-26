@@ -1,0 +1,32 @@
+meta {
+  name: Решение менеджера
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/v1/bank/applications/{{applicationS4}}/decision
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{managerToken}}
+}
+
+body:json {
+  {
+    "outcome": "approve_with_changes",
+    "comment": "Одобряем меньшую сумму: долг в БКИ выше заявленного",
+    "offer": {"amount": 4000000}
+  }
+}
+
+tests {
+  test("ответ 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("статус заявки pre_approved_with_changes", function () {
+    expect(res.body.status.code).to.equal("pre_approved_with_changes");
+  });
+}

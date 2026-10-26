@@ -1,0 +1,84 @@
+{
+  "date": "2026-10-22",
+  "platform": "Linux arm64 Colima VM; not a physical team server benchmark",
+  "vm_cpus": 2,
+  "vm_memory_bytes": 2053644288,
+  "image": "alfa-qwen-cpu:620d2225-qwen25-15b",
+  "image_id": "sha256:675ff27948cdcede6a35f606826a80e98fc463defae7ac16b347ab3a353e6df2",
+  "build_verified": true,
+  "source_revision": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+  "model_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "model_bytes": 1117320736,
+  "gpu_backends_built": false,
+  "contextual_http_turns": 4,
+  "contextual_http_passed": 4,
+  "independent_quality_evaluation": false,
+  "resources": {
+    "alfa-credit-product-ai-1": {
+      "memory_peak_bytes": 671088640,
+      "memory_limit_bytes": 671088640,
+      "cpu": 0.5,
+      "oom_killed": false,
+      "status": "running",
+      "networks": [
+        "alfa-credit-product_product"
+      ],
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 77,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    "alfa-credit-product-qwen-1": {
+      "memory_peak_bytes": 1244229632,
+      "memory_limit_bytes": 1342177280,
+      "cpu": 1.2,
+      "oom_killed": false,
+      "status": "running",
+      "networks": [
+        "alfa-credit-product_product"
+      ],
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    "alfa-credit-product-backend-1": {
+      "memory_peak_bytes": 127438848,
+      "memory_limit_bytes": 201326592,
+      "cpu": 0.25,
+      "oom_killed": false,
+      "status": "running",
+      "networks": [
+        "alfa-credit-product_product"
+      ]
+    },
+    "alfa-credit-product-web-1": {
+      "memory_peak_bytes": 13295616,
+      "memory_limit_bytes": 50331648,
+      "cpu": 0.05,
+      "oom_killed": false,
+      "status": "running",
+      "networks": [
+        "alfa-credit-product_ingress",
+        "alfa-credit-product_product"
+      ]
+    },
+    "source_hashes": {
+      "local_language.py": "dc25304cd9dda5f23a13659a753930674a6293a9b80f20750e999d25c556a8a1",
+      "local_intake.py": "91ef48fba4c6682630e214fd62fe77724c4caa50c8cc04b8479e6c302a044f3a",
+      "chat.py": "2d8aae3925033836b89e2180863ab75484680586a971190f609fc2fe5d100aba",
+      "app.py": "f7d9189b223c912032781f1f253995a6a116af3fb414ca0d19a9c64a4718d2d4"
+    }
+  },
+  "windows_physically_tested": false,
+  "amd64_tested": false,
+  "notes": "CPU-only model. Safe fallback remains explicit. AI memory reclaim hit cap; no OOM in measured scenarios. See QWEN_RUNTIME_VERIFICATION.md."
+}

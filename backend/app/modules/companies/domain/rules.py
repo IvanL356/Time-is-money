@@ -1,5 +1,6 @@
 """Бизнес-правила по показателям компании. Чистые функции: без БД и HTTP."""
 
+from datetime import date
 from statistics import fmean
 
 from app.modules.companies.domain.constants import MIN_PMKM_FOR_STRATEGY, YEAR_MONTHS, Strategy
@@ -40,3 +41,16 @@ def estimate_annual_revenue(finances: list[FinanceMonth]) -> int:
     if not finances:
         return 0
     return round(fmean(month.revenue for month in finances) * YEAR_MONTHS)
+
+
+def business_age_months(registration_date: date | None, today: date) -> int | None:
+    """Стаж бизнеса в полных месяцах; дата регистрации неизвестна — None."""
+    if registration_date is None:
+        return None
+    months = (today.year - registration_date.year) * 12 + today.month - registration_date.month
+    return max(months - (today.day < registration_date.day), 0)
+
+
+def short_activity(okved_title: str) -> str:
+    """Вид деятельности словами из названия ОКВЭД: до первой запятой — без канцелярских хвостов."""
+    return okved_title.split(",")[0].strip()[:255]

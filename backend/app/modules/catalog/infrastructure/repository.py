@@ -20,3 +20,7 @@ async def list_active(
 
 async def get(session: AsyncSession, product_id: uuid.UUID) -> CreditProduct | None:
     return await session.get(CreditProduct, product_id)
+
+
+async def get_by_slug(session: AsyncSession, slug: str) -> CreditProduct | None:
+    return await session.scalar(select(CreditProduct).where(CreditProduct.slug == slug))

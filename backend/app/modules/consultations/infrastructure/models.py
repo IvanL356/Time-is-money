@@ -8,6 +8,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     SmallInteger,
     String,
@@ -23,20 +24,23 @@ from app.modules.consultations.domain.constants import MessageRole
 
 
 class Consultation(TimestampMixin, CoreBase):
-    """Чат гостя с ассистентом. Видит и продолжает его только та гостевая сессия, что его начала."""
-
     __tablename__ = "consultations"
     __table_args__ = (
+        # Изоляция на уровне БД: консультация — только о компании, где пользователь участник
+        ForeignKeyConstraint(
+            ["company_id", "user_id"],
+            ["company_members.company_id", "company_members.user_id"],
+            ondelete="CASCADE",
+        ),
         CheckConstraint(check_in("strategy", Strategy), name="strategy_valid"),
-        Index("consultations_guest_session_id_created_at_idx", "guest_session_id", "created_at"),
+        Index("consultations_user_id_created_at_idx", "user_id", "created_at"),
         Index("consultations_company_id_idx", "company_id"),
         Index("consultations_created_at_idx", "created_at"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
-    guest_session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("guest_sessions.id", ondelete="CASCADE"))
-    # None — общий вопрос без компании
-    company_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("companies.id", ondelete="CASCADE"))
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    company_id: Mapped[uuid.UUID | None]  # None — общий вопрос без компании
     title: Mapped[str] = mapped_column(String(255))
     # Текущая стратегия развития; история выбора — в ConsultationMessage.strategy
     strategy: Mapped[Strategy | None] = mapped_column(str_enum(Strategy))

@@ -1,0 +1,28 @@
+{
+  "model": {
+    "repository": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+    "filename": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "bytes": 1117320736,
+    "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "license": "Apache-2.0",
+    "download_url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "model_card_url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/blob/91cad51170dc346986eccefdc2dd33a9da36ead9/README.md"
+  },
+  "runtime": {
+    "repository": "ggml-org/llama.cpp",
+    "release": "v0.7.0",
+    "revision": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+    "source_bytes": 38195486,
+    "source_sha256": "1d4a987d9bd048f6e93107e838026438df70fbde237fc0c69c63d600512b4bd9",
+    "image": "alfa-qwen-cpu:620d2225-qwen25-15b",
+    "license": "MIT",
+    "source_url": "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/620d2225cc436ab0b001e3200e590e3b286ef9ab"
+  },
+  "cpu": {
+    "threads": 2,
+    "parallel": 1,
+    "context": 1024,
+    "gpu_layers": 0
+  }
+}

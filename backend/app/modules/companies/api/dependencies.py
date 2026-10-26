@@ -1,25 +1,28 @@
+import uuid
+from collections.abc import Awaitable, Callable
 from typing import Annotated
 
-from fastapi import Depends, Path
+from fastapi import Depends
 
 from app.core.database import CoreDb
 from app.modules.companies.application import services
-from app.modules.companies.infrastructure.models import Company
-
-CompanyRef = Annotated[
-    str,
-    Path(
-        min_length=1,
-        max_length=64,
-        description="id компании или её код: cafe, build, shop",
-        examples=["cafe"],
-    ),
-]
+from app.modules.companies.application.services import CompanyAccess
+from app.modules.companies.application.sources import ExternalSources, get_external_sources
+from app.modules.companies.domain.constants import CompanyPermission
+from app.modules.identity.api.dependencies import CurrentUser
 
 
-async def company_by_ref(company_ref: CompanyRef, session: CoreDb) -> Company:
-    """Компания по id или коду. Нет такой — 404 company_not_found."""
-    return await services.get_company(session, company_ref)
+def company_with(permission: CompanyPermission) -> Callable[..., Awaitable[CompanyAccess]]:
+    """Правило доступа к компании: пользователь — её участник, и его роли хватает прав.
+    Не участник — 404 company_not_found (как для несуществующей), участник без права — 403."""
+
+    async def dependency(company_id: uuid.UUID, user: CurrentUser, session: CoreDb) -> CompanyAccess:
+        return await services.get_access(session, company_id, user.id, permission)
+
+    return dependency
 
 
-CompanyByRef = Annotated[Company, Depends(company_by_ref)]
+MemberCompany = Annotated[CompanyAccess, Depends(company_with(CompanyPermission.VIEW))]
+EditableCompany = Annotated[CompanyAccess, Depends(company_with(CompanyPermission.EDIT_PROFILE))]
+DeletableCompany = Annotated[CompanyAccess, Depends(company_with(CompanyPermission.DELETE))]
+Sources = Annotated[ExternalSources, Depends(get_external_sources)]

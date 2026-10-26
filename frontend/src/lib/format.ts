@@ -1,6 +1,7 @@
 const rubFormatter = new Intl.NumberFormat('ru-RU')
 
 const NBSP = '\u00A0'
+const TIME_ZONE = 'Europe/Moscow'
 
 export const formatRub = (amount: number): string => {
     const rounded = Math.round(amount)
@@ -29,4 +30,26 @@ export const pluralizeMonths = (count: number): string => {
     if (lastDigit === 1 && lastTwo !== 11) return `${count} месяц`
     if (lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 10 || lastTwo >= 20)) return `${count} месяца`
     return `${count} месяцев`
+}
+
+export const formatDate = (iso: string | null): string => {
+    if (!iso) return '—'
+    return new Intl.DateTimeFormat('ru-RU', {
+        timeZone: TIME_ZONE,
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+    }).format(new Date(iso))
+}
+
+export const formatDateTime = (iso: string | null): string => {
+    if (!iso) return '—'
+    return new Intl.DateTimeFormat('ru-RU', {
+        timeZone: TIME_ZONE,
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    }).format(new Date(iso))
 }

@@ -1,0 +1,24 @@
+meta {
+  name: Проверка цепочки хешей
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/bank/audit/verify
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{analystToken}}
+}
+
+tests {
+  test("ответ 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("цепочка цела", function () {
+    expect(res.body.intact).to.equal(true);
+  });
+}

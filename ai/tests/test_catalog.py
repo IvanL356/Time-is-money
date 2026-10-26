@@ -108,25 +108,6 @@ def test_overdraft_uses_type_and_never_other_cash_gap_product(api, working):
     assert parse_qs(urlsplit(api.open.call_args.args[0].full_url).query) == {"product_type": ["overdraft"]}
 
 
-def test_refined_purpose_matches_exactly_like_backend_cards(api, working, investment):
-    # Overdraft intent with purpose cash_gap: every cash-gap product, as the backend's
-    # recommendation cards show, not only product_type=overdraft.
-    overdraft = {**working, "product_type": "overdraft", "purposes": ["cash_gap"]}
-    api.respond([working, overdraft, investment])
-    result = retrieve_catalog("overdraft", purpose="cash_gap")
-    assert result["products"] == [working, overdraft]
-    assert parse_qs(urlsplit(api.open.call_args.args[0].full_url).query) == {"purpose": ["cash_gap"]}
-
-    leasing = {**investment, "product_type": "leasing", "purposes": ["equipment"]}
-    api.respond([investment, leasing])
-    assert retrieve_catalog("investment", purpose="real_estate")["products"] == [investment]
-
-
-def test_unknown_refined_purpose_is_not_sent(api):
-    assert retrieve_catalog("investment", purpose="crypto")["status"] == "needs_clarification"
-    api.open.assert_not_called()
-
-
 @pytest.mark.parametrize("slots", [
     {"term_months": 121}, {"term_months": 11}, {"amount": 4_999_999},
     {"amount": 500_000_001}, {"business_age_months": 23},

@@ -6,20 +6,25 @@ from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.applications.application import services as applications
+from app.modules.applications.domain.statuses import STATUS_INFO
 from app.modules.companies.application import services as companies
-from app.modules.companies.domain.constants import Strategy, business_size_by_revenue
-from app.modules.companies.domain.values import CompanyProfile
+from app.modules.companies.domain.constants import Strategy
 from app.modules.consultations.application.ports import AssistantAgent
-from app.modules.consultations.domain.constants import CHAT_RECOMMENDATIONS_LIMIT, DEFAULT_TITLE, MessageRole
-from app.modules.consultations.domain.errors import ConsultationCompanyRequired, ConsultationNotFound
-from app.modules.consultations.domain.payload import reply_payload
+from app.modules.consultations.domain.constants import DEFAULT_TITLE, MessageRole
+from app.modules.consultations.domain.errors import (
+    ConsultationCompanyRequired,
+    ConsultationNotFound,
+    GuestSessionDisabled,
+    LoanParamsIncomplete,
+)
 from app.modules.consultations.domain.stub_agent import strategy_message
 from app.modules.consultations.domain.values import (
-    AgentBusiness,
     AgentCompanyContext,
     AgentContext,
     AgentMessage,
     AgentRequest,
+    ExtractedLoanParams,
 )
 from app.modules.consultations.infrastructure import repository
 from app.modules.consultations.infrastructure.config import assistant_settings
@@ -29,23 +34,27 @@ from app.modules.consultations.infrastructure.models import (
     RecommendationItem,
     RecommendationRun,
 )
+from app.modules.identity.application import services as identity
 from app.modules.recommendations.application import services as recommendations
 from app.modules.recommendations.application.ports import CreditScorer
-from app.modules.recommendations.domain.values import Borrower, LoanRequest, RecommendationResult
+from app.modules.recommendations.domain.values import LoanRequest, RecommendationResult
+
+
+async def guest_session(session: AsyncSession) -> str:
+    """Токен для гостевого чата фронтенда — только на демо-стенде (DEMO_OPEN_ACCESS)."""
+    if not identity.demo_access_enabled():
+        raise GuestSessionDisabled()
+    return await identity.demo_session(session)
 
 
 async def create_consultation(
-    session: AsyncSession, guest_session_id: uuid.UUID, company_ref: str | None, title: str | None
+    session: AsyncSession, user_id: uuid.UUID, company_id: uuid.UUID | None, title: str | None
 ) -> Consultation:
-    company_id = None
-    if company_ref:
-        # Компания по id или коду (cafe); нет такой — CompanyNotFound (404)
-        company_id = (await companies.get_company(session, company_ref)).id
+    if company_id:
+        # Только о своей компании: чужая — CompanyNotFound (404). Внешний ключ в БД страхует ещё раз
+        await companies.get_company(session, company_id, user_id)
     consultation = Consultation(
-        id=uuid.uuid4(),
-        guest_session_id=guest_session_id,
-        company_id=company_id,
-        title=title or DEFAULT_TITLE,
+        id=uuid.uuid4(), user_id=user_id, company_id=company_id, title=title or DEFAULT_TITLE
     )
     session.add(consultation)
     await session.commit()
@@ -53,14 +62,14 @@ async def create_consultation(
     return consultation
 
 
-async def list_consultations(session: AsyncSession, guest_session_id: uuid.UUID) -> list[Consultation]:
-    return await repository.list_by_guest(session, guest_session_id)
+async def list_consultations(session: AsyncSession, user_id: uuid.UUID) -> list[Consultation]:
+    return await repository.list_by_user(session, user_id)
 
 
 async def get_consultation(
-    session: AsyncSession, consultation_id: uuid.UUID, guest_session_id: uuid.UUID
+    session: AsyncSession, consultation_id: uuid.UUID, user_id: uuid.UUID
 ) -> Consultation:
-    consultation = await repository.get_owned(session, consultation_id, guest_session_id)
+    consultation = await repository.get_owned(session, consultation_id, user_id)
     if consultation is None:
         raise ConsultationNotFound()
     return consultation
@@ -74,6 +83,7 @@ async def send_message(
     core_session: AsyncSession,
     catalog_session: AsyncSession,
     consultation: Consultation,
+    user_name: str,
     content: str,
     agent: AssistantAgent,
     scorer: CreditScorer,
@@ -91,13 +101,13 @@ async def send_message(
 
     profile = None
     if consultation.company_id:
-        profile = await companies.get_profile(core_session, consultation.company_id)
+        profile = await companies.get_profile(core_session, consultation.company_id, consultation.user_id)
     history = await repository.list_messages(
         core_session, consultation.id, assistant_settings.ASSISTANT_HISTORY_LIMIT
     )
-    # Фиксируем сообщение и отпускаем соединение до вызова модели: модель может отвечать
-    # десятки секунд, держать всё это время открытую транзакцию нельзя. Если модель упадёт,
-    # сообщение пользователя останется в истории — его можно повторить.
+    # Фиксируем сообщение и отпускаем соединение до вызова модели: локальная LLM может
+    # отвечать десятки секунд, держать всё это время открытую транзакцию нельзя.
+    # Если модель упадёт, сообщение пользователя останется в истории — его можно повторить.
     await core_session.commit()
 
     started = time.monotonic()
@@ -105,34 +115,32 @@ async def send_message(
         AgentRequest(
             messages=[AgentMessage(role=m.role, content=m.content) for m in history],
             context=AgentContext(
+                user_name=user_name,
                 company=AgentCompanyContext.model_validate(profile.model_dump()) if profile else None,
                 strategy=consultation.strategy,
             ),
-        )
+        ),
+        _company_data(core_session, consultation.company_id, consultation.user_id)
+        if consultation.company_id
+        else None,
     )
     latency_ms = round((time.monotonic() - started) * 1000)
 
+    # Поля ответа модели сверх текста (карточки стратегий «Виктора» и т. п.) — фронтенду как есть
+    payload: dict = {
+        **reply.extras,
+        "agent": agent.name,
+        "extracted": reply.extracted.model_dump(mode="json"),
+    }
+    if getattr(agent, "used_fallback", False):
+        payload["fallback"] = True  # модель не ответила — ответил встроенный ассистент
     recommendation = None
-    # Ассистент собрал сумму, срок и цель — сразу считаем подбор, фронт рисует карточки из payload.
-    # Без компании подбираем по тому, что гость рассказал о бизнесе; неизвестное — в warnings
-    extracted = reply.extracted
-    if extracted.is_complete:
-        borrower = recommendations.borrower_from_profile(profile) if profile else _borrower(reply.business)
-        loan = LoanRequest(
-            amount=extracted.amount,
-            term_months=extracted.term_months,
-            purpose=extracted.purpose,
-            has_collateral=bool(extracted.has_collateral),
-        )
-        result = await recommendations.recommend(catalog_session, borrower, loan, scorer)
-        recommendation = result.model_copy(update={"items": result.items[:CHAT_RECOMMENDATIONS_LIMIT]})
+    # Ассистент собрал все параметры — сразу считаем подбор, фронт рисует карточки из payload
+    if profile and reply.extracted.is_complete:
+        loan = LoanRequest.model_validate(reply.extracted.model_dump())
+        recommendation = await recommendations.recommend(catalog_session, profile, loan, scorer)
+        payload["recommendations"] = recommendation.model_dump(mode="json")
 
-    payload = reply_payload(
-        agent.name,
-        reply,
-        business=_business(profile, reply.business),
-        recommendations=recommendation.model_dump(mode="json") if recommendation else None,
-    )
     assistant_message = ConsultationMessage(
         id=uuid.uuid4(),
         consultation_id=consultation.id,
@@ -144,17 +152,46 @@ async def send_message(
     )
     core_session.add(assistant_message)
     await core_session.flush()
-    if recommendation:  # пустой подбор тоже пишем: «ничего не нашлось» — полезный сигнал аналитике
+    if recommendation:
         await _log_recommendation(core_session, assistant_message.id, recommendation)
     consultation.updated_at = datetime.now(UTC)
     await core_session.commit()
     return user_message, assistant_message
 
 
+def _company_data(session: AsyncSession, company_id: uuid.UUID, user_id: uuid.UUID):
+    """need_data для ассистента: о чём модель может спросить — заявки компании пользователя
+    и лимиты по стратегиям (с проверкой, что компания его). Читает бэкенд; в БД модель не ходит,
+    персональных данных не получает."""
+
+    async def provide(fields: list[str]) -> dict:
+        data: dict = {}
+        if "company.strategy_limits" in fields:
+            limits = await applications.strategy_limits(session, company_id, user_id)
+            data["company.strategy_limits"] = limits.model_dump(mode="json")
+        if "company.applications" in fields:
+            data["company.applications"] = [
+                {
+                    "number": application.number,
+                    "status": STATUS_INFO[application.status].title,
+                    "next_step": STATUS_INFO[application.status].next_step,
+                    "product_slug": application.product_slug,
+                    "amount": application.amount,
+                    "term_months": application.term_months,
+                    "updated_at": application.updated_at.isoformat(),
+                }
+                for application in await applications.list_for_company(session, company_id)
+            ]
+        return data
+
+    return provide
+
+
 async def choose_strategy(
     core_session: AsyncSession,
     catalog_session: AsyncSession,
     consultation: Consultation,
+    user_name: str,
     strategy: Strategy,
     agent: AssistantAgent,
     scorer: CreditScorer,
@@ -168,37 +205,12 @@ async def choose_strategy(
         core_session,
         catalog_session,
         consultation,
+        user_name,
         strategy_message(strategy),
         agent,
         scorer,
         strategy=strategy,
     )
-
-
-def _borrower(business: AgentBusiness | None) -> Borrower:
-    """Заёмщик чата без компании — со слов гостя. Чего он не назвал, остаётся неизвестным."""
-    if business is None:
-        return Borrower()
-    revenue = business.annual_revenue
-    return Borrower(
-        legal_form=business.legal_form,
-        activity=business.industry,
-        annual_revenue=revenue,
-        business_size=business_size_by_revenue(revenue) if revenue is not None else None,
-        business_age_months=business.business_age_months,
-    )
-
-
-def _business(profile: CompanyProfile | None, business: AgentBusiness | None) -> dict | None:
-    """Сведения о бизнесе для «Деталей подбора»: из базы, если чат о компании, иначе — со слов гостя."""
-    if profile:
-        business = AgentBusiness(
-            legal_form=profile.legal_form,
-            industry=profile.activity,
-            annual_revenue=profile.annual_revenue,
-            business_age_months=profile.business_age_months,
-        )
-    return business.model_dump(mode="json") if business else None
 
 
 async def _log_recommendation(
@@ -230,3 +242,29 @@ async def _log_recommendation(
         )
         for rank, item in enumerate(recommendation.items, start=1)
     )
+
+
+async def create_application(
+    core_session: AsyncSession,
+    catalog_session: AsyncSession,
+    consultation: Consultation,
+    user_id: uuid.UUID,
+    product_slug: str,
+) -> uuid.UUID:
+    """Черновик заявки из консультации: сумма, срок и цель — те, что понял ассистент, продукт —
+    выбранный клиентом из подбора. Повторно вводить ничего не нужно."""
+    if consultation.company_id is None:
+        raise ConsultationCompanyRequired("Заявку можно создать из консультации о компании")
+    params = ExtractedLoanParams()
+    for message in reversed(await repository.list_messages(core_session, consultation.id)):
+        extracted = (message.payload or {}).get("extracted")
+        if message.role == MessageRole.ASSISTANT and extracted:
+            params = ExtractedLoanParams.model_validate(extracted)
+            break
+    if not params.is_complete:
+        raise LoanParamsIncomplete()
+    prefill = {"product_slug": product_slug, **params.model_dump(mode="json")}
+    application = await applications.create_draft(
+        core_session, catalog_session, consultation.company_id, user_id, prefill
+    )
+    return application.id

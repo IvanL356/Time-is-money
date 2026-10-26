@@ -1,0 +1,21 @@
+meta {
+  name: Пересказ решения
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/applications/{{applicationS1}}/decision/explanation
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{ownerToken}}
+}
+
+tests {
+  test("ответ 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

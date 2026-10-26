@@ -16,19 +16,6 @@ class LoanRequest(CustomModel):
     has_collateral: bool = Field(default=False, description="Есть ли залог (недвижимость, техника)")
 
 
-class Borrower(CustomModel):
-    """Кто берёт кредит: компания из базы или сведения, которые гость назвал ассистенту.
-    None — сведение неизвестно: требование продукта по нему не проверяется, а попадает в warnings."""
-
-    legal_form: LegalForm | None = None
-    activity: str | None = None
-    annual_revenue: int | None = None  # ₽ за год
-    business_size: BusinessSize | None = None  # по годовой выручке
-    business_age_months: int | None = None
-    finances: list[FinanceMonth] = Field(default_factory=list)  # последние 6 месяцев
-    recommended_strategy: Strategy | None = None
-
-
 class RecommendationItem(CustomModel):
     product: CreditProductData
     score: float = Field(description="Итоговый рейтинг 0..1 — по нему отсортирован список")
@@ -57,13 +44,15 @@ class RecommendationResult(CustomModel):
 
 
 class CompanyFeatures(CustomModel):
-    legal_form: LegalForm | None
-    activity: str | None
-    annual_revenue: int | None  # по помесячным данным или со слов клиента
-    business_size: BusinessSize | None  # по годовой выручке
-    business_age_months: int | None
-    finances: list[FinanceMonth]  # последние 6 месяцев; у гостя без компании — пусто
+    legal_form: LegalForm
+    activity: str
+    annual_revenue: int  # по помесячным данным
+    business_size: BusinessSize  # по годовой выручке
+    finances: list[FinanceMonth]  # последние 6 месяцев
     recommended_strategy: Strategy | None
+    business_age_months: int | None = None  # стаж по дате регистрации; None — неизвестен
+    existing_debt: int | None = None  # текущие кредиты и лизинг со слов клиента, ₽
+    monthly_debt_payment: int | None = None  # платежи по ним в месяц, ₽
 
 
 class ProductFeatures(CustomModel):

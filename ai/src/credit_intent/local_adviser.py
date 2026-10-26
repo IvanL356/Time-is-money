@@ -122,8 +122,7 @@ def strategy_reply(context: dict) -> str:
             "резерв на непредвиденные расходы."
         ),
     }
-    selected = context.get("strategy")
-    advice = strategies.get(selected, strategies["balance"])
+    advice = strategies.get(context.get("strategy"), strategies["balance"])
     raw = context.get("company")
     if not raw:
         return "Финансовых данных компании пока нет. " + advice
@@ -131,9 +130,8 @@ def strategy_reply(context: dict) -> str:
         company = CompanyContext.model_validate(raw)
     except ValidationError:
         return "Финансовые данные компании не удалось проверить. " + advice
-    intro = _company_intro(company)
     if not company.finances:
-        return intro + "Помесячных финансовых данных компании пока нет. " + advice
+        return "Помесячных финансовых данных компании пока нет. " + advice
     profits = [month.profit for month in company.finances]
     total = sum(profits)
     fact = (
@@ -143,27 +141,4 @@ def strategy_reply(context: dict) -> str:
         if total < 0
         else "В переданных месяцах совокупный финансовый результат нулевой. "
     )
-    recommended = company.recommended_strategy
-    if recommended and selected in STRATEGY_TITLES and recommended != selected:
-        # The backend's rule over month-to-month profit; say so instead of silently agreeing.
-        fact += (
-            f"По динамике прибыли бэкенд советует стратегию «{STRATEGY_TITLES[recommended]}», "
-            f"но разберём выбранную «{STRATEGY_TITLES[selected]}». "
-        )
-    return intro + fact + advice + " Это ориентир для планирования, а не кредитное решение."
-
-
-STRATEGY_TITLES = {
-    "profitability": "Выйти в плюс",
-    "growth": "Нарастить выручку",
-    "balance": "Найти баланс",
-}
-
-
-def _company_intro(company: CompanyContext) -> str:
-    """Name and activity come from the trusted backend snapshot, never from dialogue."""
-    name = " ".join((company.name or "").split())[:120]
-    activity = " ".join((company.activity or company.industry or "").split())[:120]
-    if name and activity:
-        return f"{name} — {activity.lower()}. "
-    return f"{name}. " if name else ""
+    return fact + advice + " Это ориентир для планирования, а не кредитное решение."

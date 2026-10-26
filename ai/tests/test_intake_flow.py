@@ -124,7 +124,9 @@ def flow(monkeypatch, tmp_path):
     monkeypatch.setattr(chat, "consult", consult)
     client = TestClient(
         api.create_app(
-            backend="transformer", exchange_path=tmp_path / "exchange.sqlite3"
+            chat_mode="intake",
+            backend="transformer",
+            exchange_path=tmp_path / "exchange.sqlite3",
         )
     )
     return client, state, calls
@@ -161,7 +163,6 @@ def test_ready_packet_calls_trained_classifier_and_catalog_once(flow):
         "amount": 1_500_000,
         "term_months": 12,
         "purpose": "working_capital",
-        "has_collateral": False,
     }
     assert calls["factory"] == len(calls["predict"]) == len(calls["catalog"]) == 1
     assert calls["catalog"][0]["business_age_months"] == 36

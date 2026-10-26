@@ -4,11 +4,12 @@
     python -m app.cli.db_setup --demo     # то же + демо-данные (для своей локальной базы)
     python -m app.cli.db_setup --sqlite   # без PostgreSQL: локальные SQLite-файлы + демо-данные
 
-1. Создаёт .env из .env.example, если его нет.
+1. Создаёт .env из .env.example, если его нет (со случайным JWT_SECRET).
 2. Для PostgreSQL проверяет, что сервер доступен, и создаёт базы, если их нет;
    для SQLite создаёт папку под файлы.
 3. Применяет миграции обеих баз и проверяет, что в каталоге есть все нужные колонки.
-4. С --demo или --sqlite заливает демо-данные: каталог и три компании из фронтенда (cafe, build, shop).
+4. С --demo или --sqlite заливает демо-данные: каталог, демо-пользователя и его компании,
+   синтетический мир — компании сценариев и тестовые учётные записи (docs/TEST_DATA.md).
 
 Повторный запуск безопасен: существующие базы и данные не трогает, только догоняет миграции.
 """
@@ -16,7 +17,7 @@
 import argparse
 import asyncio
 import re
-import shutil
+import secrets
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -54,8 +55,15 @@ class SetupError(Exception):
 def ensure_env_file() -> None:
     if ENV_FILE.exists() or not ENV_EXAMPLE.exists():
         return  # без .env.example (например, в Docker) настройки приходят из переменных окружения
-    shutil.copyfile(ENV_EXAMPLE, ENV_FILE)
-    print("Создан .env из .env.example")
+    secret = secrets.token_urlsafe(48)
+    text = re.sub(
+        r"^JWT_SECRET=.*$",
+        lambda _: f"JWT_SECRET={secret}",
+        ENV_EXAMPLE.read_text(encoding="utf-8"),
+        flags=re.M,
+    )
+    ENV_FILE.write_text(text, encoding="utf-8")
+    print("Создан .env из .env.example (JWT_SECRET сгенерирован)")
 
 
 def switch_env_to_sqlite() -> None:
@@ -184,7 +192,7 @@ async def missing_catalog_columns() -> list[str]:
     return [column.name for column in CreditProduct.__table__.columns if column.name not in present]
 
 
-async def seed_demo() -> tuple[int, int]:
+async def seed_demo():
     from app.cli.seed import seed_demo as seed
     from app.core.database import catalog_engine, core_engine
 
@@ -222,8 +230,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--demo",
         action="store_true",
-        help="залить демо-данные (каталог из 6 продуктов и 3 компании из фронтенда) — "
-        "только для своей локальной базы, не для общей",
+        help="залить демо-данные (каталог, демо-пользователь с компаниями, синтетический мир "
+        "с тестовыми учётными записями всех ролей) — только для своей локальной базы, не для общей",
     )
     args = parser.parse_args(argv)
     sys.stdout.reconfigure(line_buffering=True)  # наши строки не перемешиваются с логами Alembic
@@ -253,8 +261,16 @@ def main(argv: list[str] | None = None) -> int:
             )
         # Демо — только по явной просьбе: на общей базе каталог и показатели ведёт Data
         if args.demo or args.sqlite:
-            products, companies = asyncio.run(seed_demo())
-            data = f"загружены демо-данные (продуктов в каталоге — {products}, компаний — {companies})"
+            from app.cli.seed import demo_settings
+
+            summary = asyncio.run(seed_demo())
+            data = (
+                f"загружены демо-данные (продуктов в каталоге — {summary.products}, компаний — "
+                f"{summary.demo_companies + summary.synthetic_companies}, "
+                f"учётных записей — {summary.accounts + 1}).\n"
+                f"Тестовые учётные записи — docs/TEST_DATA.md; демо-пользователь прошлой версии — "
+                f"{demo_settings.DEMO_USER_EMAIL}; пароль у всех — DEMO_USER_PASSWORD"
+            )
         else:
             products, companies = asyncio.run(count_data())
             data = f"данные не трогали (продуктов в каталоге — {products}, компаний — {companies})"
@@ -268,7 +284,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print(f"\nГотово: таблицы созданы, {data}.")
-    print("Запуск сервера: uvicorn app.main:app --reload  →  http://127.0.0.1:8000/docs")
+    if sys.stdout.isatty():  # в контейнере сервер запускается сам — подсказка только в терминале
+        print("Запуск сервера: python -m uvicorn app.main:app --reload  →  http://127.0.0.1:8000/docs")
     return 0
 
 

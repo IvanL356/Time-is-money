@@ -87,7 +87,12 @@ def setup(monkeypatch):
     monkeypatch.setattr(api, "retrieve_catalog", retrieve)
     monkeypatch.setattr(chat, "retrieve_catalog", retrieve)
     monkeypatch.setattr(chat, "consult", remote)
-    return TestClient(api.create_app(backend="transformer")), events, payload, catalog
+    return (
+        TestClient(api.create_app(chat_mode="intake", backend="transformer")),
+        events,
+        payload,
+        catalog,
+    )
 
 
 def test_confident_intent_also_gets_grounded_consultation(setup):

@@ -28,55 +28,47 @@
 ```mermaid
 flowchart TB
     subgraph Pages["📄 pages/"]
-        P1[CabinetPage]
-        P2[DashboardView]
-        P3[ProductsView]
-        P4[AssistantPage]
-        P5[NotFoundPage]
+        P1[LoginPage]
+        P2[Cabinet: Dashboard, Products, Application]
+        P3[Manager: Queue, Application]
+        P4[Analyst: Audit]
+        P5[Shared: Rules]
     end
 
     subgraph Features["🧩 features/"]
         F1[ChatWindow]
-        F2[ChatDetails]
-        F3[LoanCalculator]
-        F4[Charts]
-        F5[KpiCard]
-        F6[OffersGrid]
-        F7[StrategiesSection]
+        F2[LoanCalculator]
+        F3[Charts & Tables]
+        F4[FileUpload]
+        F5[OffersGrid]
     end
 
     subgraph Stores["🗃️ stores/"]
-        S1[cabinet]
-        S2[chat]
+        S1[auth]
+        S2[company]
+        S3[finances]
+        S4[application]
+        S5[notification]
+        S6[chat]
+        S7[theme]
     end
 
     subgraph Core["⚙️ data/ + lib/ + types/"]
-        C1[PROFILES]
-        C2[PRODUCTS]
-        C3[calculations]
-        C4[format]
-        C5[types]
+        C1[PRODUCTS]
+        C2[calculations]
+        C3[format]
+        C4[types]
     end
 
     subgraph API["🌐 api/"]
         A1[assistant]
-        A2[assistant.mock]
-        A3[errors]
-        A4[http]
+        A2[errors]
+        A3[http]
     end
 
     subgraph SEO["🔍 seo/"]
         X1[usePageMeta]
         X2[useJsonLd]
-        X3[schemas]
-        X4[config]
-    end
-
-    subgraph Styles["🎨 styles/"]
-        Y1[_variables]
-        Y2[_mixins]
-        Y3[_base]
-        Y4[_fonts]
     end
 
     Pages --> Features
@@ -84,11 +76,9 @@ flowchart TB
     Pages --> SEO
     Features --> Stores
     Features --> Core
-    Features --> Styles
     Stores --> API
     Stores --> Core
     API --> Core
-    SEO --> Core
 
     style Pages fill:#1e6091,color:#fff
     style Features fill:#2d6a4f,color:#fff
@@ -96,7 +86,6 @@ flowchart TB
     style Core fill:#6b6d72,color:#fff
     style API fill:#7d1d55,color:#fff
     style SEO fill:#5e35b1,color:#fff
-    style Styles fill:#c62828,color:#fff
 ```
 
 ### Правила зависимостей
@@ -132,7 +121,8 @@ sequenceDiagram
 
     U->>V: открывает /cabinet/dashboard
     V->>S: mount
-    S->>D: PROFILES[selectedProfileId]
+    V->>API: GET /companies/{id}/finances
+    API-->>V: FinanceMonth[]
     D-->>S: CompanyProfile
     S->>C: analyzeProfile(profile)
     C-->>S: ProfileAnalysis
@@ -270,10 +260,14 @@ sequenceDiagram
 <a id="stores"></a>
 ## Pinia stores
 
-Оба стора написаны на **setup-синтаксисе** (Composition API), не на Options. Это даёт:
-- Лучший DX с TypeScript (нет магии `this`).
-- Лучшую композицию (можно переиспользовать composables).
-- Единый стиль во всём проекте.
+### Новые сторы (Интеграция с API)
+- `useAuthStore` (`auth.ts`) - JWT-токен, роль пользователя (`client`, `manager`, `analyst`), логин/логаут.
+- `useCompanyStore` (`company.ts`) - список компаний пользователя, выбранная компания (с кешированием).
+- `useFinancesStore` (`finances.ts`) - данные `/finances` для графиков, с TTL-кешем на 5 минут.
+- `useApplicationStore` (`application.ts`) - карточка заявки, жизненный цикл, Mock-логика при 404.
+- `useNotificationStore` (`notification.ts`) - колокольчик, непрочитанные уведомления.
+
+*Старые сторы (`cabinet`, `chat`) описаны ниже (они всё ещё используются для чата и старых мок-профилей).*
 
 ### `useCabinetStore` - `stores/cabinet.ts`
 

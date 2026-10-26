@@ -1,0 +1,8 @@
+# Исключения для контекста frontend/ (BuildKit берёт файл рядом с Dockerfile): зависимости
+# ставятся в образе заново — локальные node_modules (под другую ОС) в него не попадают
+node_modules
+dist
+coverage
+.git
+.env
+.env.*

@@ -1,0 +1,25 @@
+meta {
+  name: Карточка заявки
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/bank/applications/{{applicationS4}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{managerToken}}
+}
+
+script:post-response {
+  bru.setVar("versionS4", res.headers.etag);
+}
+
+tests {
+  test("ответ 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

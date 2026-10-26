@@ -1,0 +1,25 @@
+meta {
+  name: Взять в работу
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/bank/applications/{{applicationS4}}/take
+  body: none
+  auth: bearer
+}
+
+headers {
+  If-Match: {{versionS4}}
+}
+
+auth:bearer {
+  token: {{managerToken}}
+}
+
+tests {
+  test("ответ 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

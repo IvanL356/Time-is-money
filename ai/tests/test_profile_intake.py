@@ -106,7 +106,9 @@ def profile_flow(monkeypatch, tmp_path):
     monkeypatch.setattr(chat, "retrieve_catalog", forbidden)
     client = TestClient(
         api.create_app(
-            backend="transformer", exchange_path=tmp_path / "exchange.sqlite3"
+            chat_mode="intake",
+            backend="transformer",
+            exchange_path=tmp_path / "exchange.sqlite3",
         )
     )
     return client, state, calls

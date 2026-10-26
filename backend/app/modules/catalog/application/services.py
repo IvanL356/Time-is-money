@@ -33,3 +33,11 @@ async def get_product(session: AsyncSession, product_id: uuid.UUID) -> CreditPro
     if product is None or not product.is_active:
         raise CreditProductNotFound()
     return CreditProductData.model_validate(product)
+
+
+async def get_product_by_slug(session: AsyncSession, slug: str) -> CreditProductData:
+    """Продукт по короткому имени (overdraft, investment…) — так на него ссылаются заявки и калькулятор."""
+    product = await repository.get_by_slug(session, slug)
+    if product is None or not product.is_active:
+        raise CreditProductNotFound()
+    return CreditProductData.model_validate(product)

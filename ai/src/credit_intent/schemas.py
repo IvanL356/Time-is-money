@@ -7,6 +7,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from .strategies import CalculatorChoice, StrategyLimits
+
 
 class SlotValues(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -48,6 +50,8 @@ class ChatContext(BaseModel):
     model_config = ConfigDict(extra="ignore")
     company: CompanyContext | None = None
     strategy: Literal["profitability", "growth", "balance"] | None = None
+    strategy_limits: StrategyLimits | None = None
+    calculator: CalculatorChoice | None = None
 
 
 class ChatMessage(BaseModel):
@@ -67,6 +71,9 @@ class ChatPayload(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1, max_length=30)
     context: ChatContext = Field(default_factory=ChatContext)
     company_id: UUID | None = None
+    available_data: list[str] = Field(default_factory=list, max_length=32)
+    provided: dict = Field(default_factory=dict, max_length=8)
+    denied: list[str] = Field(default_factory=list, max_length=32)
 
     @field_validator("messages")
     @classmethod

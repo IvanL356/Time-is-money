@@ -1,56 +1,59 @@
 <template>
-    <Transition name="sheet">
-        <div v-if="open" class="sheet" role="dialog" aria-label="Детали подбора">
-            <header class="sheet__head">
-                <h3 class="sheet__title">Детали подбора</h3>
-                <button type="button" class="sheet__close" aria-label="Закрыть" @click="$emit('close')">
-                    <i class="fa-solid fa-xmark" aria-hidden="true" />
-                </button>
-            </header>
+    <Teleport to="body">
+        <Transition name="details-modal">
+            <div v-if="open" class="details-modal" role="dialog" aria-modal="true" aria-labelledby="details-title"
+                @click.self="$emit('close')">
+                <div class="details-modal__panel">
+                    <header class="details-modal__head">
+                        <h3 id="details-title" class="details-modal__title">Детали подбора</h3>
+                        <button type="button" class="details-modal__close" aria-label="Закрыть" @click="$emit('close')">
+                            <i class="fa-solid fa-xmark" aria-hidden="true" />
+                        </button>
+                    </header>
 
-            <div class="sheet__body">
-                <dl v-if="extractedRows.length" class="list">
-                    <template v-for="row in extractedRows" :key="row.label">
-                        <dt>{{ row.label }}</dt>
-                        <dd>{{ row.value }}</dd>
-                    </template>
-                </dl>
+                    <div class="details-modal__body">
+                        <dl v-if="extractedRows.length" class="list">
+                            <template v-for="row in extractedRows" :key="row.label">
+                                <dt>{{ row.label }}</dt>
+                                <dd>{{ row.value }}</dd>
+                            </template>
+                        </dl>
 
-                <div v-if="missing.length" class="missing">
-                    <div class="missing__label">Уточнить:</div>
-                    <ul>
-                        <li v-for="item in missing" :key="item">{{ item }}</li>
-                    </ul>
-                </div>
-
-                <div v-if="recommendations.length" class="recs">
-                    <article v-for="(rec, i) in recommendations" :key="i" class="rec">
-                        <h4 class="rec__name">{{ rec.product?.name ?? 'Продукт' }}</h4>
-
-                        <div class="rec__stats">
-                            <span v-if="rec.estimated_rate != null" class="rec__stat">
-                                Ставка: <b>{{ rec.estimated_rate.toFixed(1) }}%</b>
-                            </span>
-                            <span v-if="rec.monthly_payment != null" class="rec__stat">
-                                Платёж: <b>{{ formatRub(rec.monthly_payment) }}</b>
-                            </span>
+                        <div v-if="missing.length" class="missing">
+                            <div class="missing__label">Уточнить:</div>
+                            <ul>
+                                <li v-for="item in missing" :key="item">{{ item }}</li>
+                            </ul>
                         </div>
 
-                        <ul v-if="rec.reasons?.length" class="rec__reasons">
-                            <li v-for="(r, j) in rec.reasons" :key="j">{{ r }}</li>
-                        </ul>
-                        <ul v-if="rec.warnings?.length" class="rec__warnings">
-                            <li v-for="(w, j) in rec.warnings" :key="j">{{ w }}</li>
-                        </ul>
-                    </article>
+                        <div v-if="recommendations.length" class="recs">
+                            <article v-for="(rec, i) in recommendations" :key="i" class="rec">
+                                <h4 class="rec__name">{{ rec.product?.name ?? 'Продукт' }}</h4>
+                                <div class="rec__stats">
+                                    <span v-if="rec.estimated_rate != null" class="rec__stat">
+                                        Ставка: <b>{{ rec.estimated_rate.toFixed(1) }}%</b>
+                                    </span>
+                                    <span v-if="rec.monthly_payment != null" class="rec__stat">
+                                        Платёж: <b>{{ formatRub(rec.monthly_payment) }}</b>
+                                    </span>
+                                </div>
+                                <ul v-if="rec.reasons?.length" class="rec__reasons">
+                                    <li v-for="(r, j) in rec.reasons" :key="j">{{ r }}</li>
+                                </ul>
+                                <ul v-if="rec.warnings?.length" class="rec__warnings">
+                                    <li v-for="(w, j) in rec.warnings" :key="j">{{ w }}</li>
+                                </ul>
+                            </article>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-    </Transition>
+        </Transition>
+    </Teleport>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { formatRub } from '@/lib/format'
 import type { AssistantMessagePayload } from '@/types/chat'
 
@@ -89,60 +92,85 @@ const recommendations = computed(() => {
     const items = props.payload?.recommendations?.items
     return Array.isArray(items) ? items : []
 })
+
+watch(
+    () => props.open,
+    (next) => {
+        if (typeof document === 'undefined') return
+        document.body.style.overflow = next ? 'hidden' : ''
+    },
+    { immediate: true },
+)
 </script>
 
 <style scoped lang="scss">
 @use 'mixins' as *;
 
-.sheet {
-    position: absolute;
+.details-modal {
+    position: fixed;
     inset: 0;
-    z-index: 5;
-    display: flex;
-    flex-direction: column;
-    background: $color-bg-surface;
+    z-index: 300;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: grid;
+    place-items: center;
+    padding: 20px;
 }
 
-.sheet__head {
+.details-modal__panel {
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 560px;
+    max-height: min(80vh, 720px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.details-modal__head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 8px 18px 8px;
-    border-bottom: 1px solid $color-line;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--color-line);
     flex-shrink: 0;
 }
 
-.sheet__title {
-    font-size: 14px;
+.details-modal__title {
+    font-size: 16px;
     font-weight: 700;
-    letter-spacing: -0.1px;
+    margin: 0;
 }
 
-.sheet__close {
+.details-modal__close {
     width: 32px;
     height: 32px;
-    border-radius: $radius-sm;
+    border-radius: var(--radius-sm);
     display: grid;
     place-items: center;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
     font-size: 16px;
     transition:
-        background $transition-base,
-        color $transition-base;
+        background-color 0.15s ease,
+        color 0.15s ease;
 
     &:hover {
-        background: $color-bg-muted;
-        color: $color-ink;
+        background: var(--color-bg-muted);
+        color: var(--color-ink);
     }
 }
 
-.sheet__body {
+.details-modal__body {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 16px 18px 20px;
+    padding: 18px 20px 22px;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -151,12 +179,12 @@ const recommendations = computed(() => {
 .list {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 6px 12px;
-    font-size: 12px;
+    gap: 8px 16px;
+    font-size: 13px;
     margin: 0;
 
     dt {
-        color: $color-ink-soft;
+        color: var(--color-ink-soft);
     }
 
     dd {
@@ -167,24 +195,24 @@ const recommendations = computed(() => {
 }
 
 .missing {
-    padding: 10px 12px;
-    background: #fff8ec;
-    border-radius: $radius-sm;
-    font-size: 12px;
+    padding: 12px 14px;
+    background: var(--color-warn-soft);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
 
     ul {
-        margin: 6px 0 0 16px;
+        margin: 8px 0 0 18px;
         padding: 0;
-        color: $color-ink;
+        color: var(--color-ink);
     }
 
     li {
-        margin-bottom: 2px;
+        margin-bottom: 3px;
     }
 }
 
 .missing__label {
-    color: $color-warn;
+    color: var(--color-warn);
     font-weight: 600;
     font-size: 11px;
     text-transform: uppercase;
@@ -194,18 +222,18 @@ const recommendations = computed(() => {
 .recs {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
 }
 
 .rec {
-    border: 1px solid $color-line;
-    border-radius: $radius-sm;
-    padding: 12px;
-    background: $color-bg-surface;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    background: var(--color-bg-surface);
 }
 
 .rec__name {
-    font-size: 13px;
+    font-size: 14px;
     margin-bottom: 6px;
 }
 
@@ -213,55 +241,56 @@ const recommendations = computed(() => {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    font-size: 11px;
-    color: $color-ink-soft;
+    font-size: 12px;
+    color: var(--color-ink-soft);
     margin-bottom: 8px;
 
     b {
-        color: $color-ink;
+        color: var(--color-ink);
     }
 }
 
 .rec__reasons,
 .rec__warnings {
-    margin: 6px 0 0 16px;
+    margin: 6px 0 0 18px;
     padding: 0;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.5;
 }
 
 .rec__reasons {
-    color: $color-positive;
+    color: var(--color-positive);
 }
 
 .rec__warnings {
-    color: $color-warn;
+    color: var(--color-warn);
 }
 
-.sheet-enter-active,
-.sheet-leave-active {
-    transition:
-        opacity 0.22s ease,
-        transform 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+.details-modal-enter-active,
+.details-modal-leave-active {
+    transition: opacity 0.2s ease;
+
+    .details-modal__panel {
+        transition: transform 0.2s ease;
+    }
 }
 
-.sheet-enter-from,
-.sheet-leave-to {
+.details-modal-enter-from,
+.details-modal-leave-to {
     opacity: 0;
-    transform: translateY(16px);
+
+    .details-modal__panel {
+        transform: translateY(12px) scale(0.98);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
 
-    .sheet-enter-active,
-    .sheet-leave-active {
+    .details-modal-enter-active,
+    .details-modal-leave-active,
+    .details-modal-enter-active .details-modal__panel,
+    .details-modal-leave-active .details-modal__panel {
         transition: none;
-    }
-
-    .sheet-enter-from,
-    .sheet-leave-to {
-        opacity: 0;
-        transform: none;
     }
 }
 </style>

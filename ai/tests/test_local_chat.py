@@ -101,7 +101,6 @@ def test_completed_local_collection_calls_model_once_then_reads_catalog(monkeypa
         "amount": 1_000_000,
         "term_months": 12,
         "purpose": "working_capital",
-        "has_collateral": False,
     }
     assert result["catalog"]["status"] == "no_matches"
     assert result["prediction"]["agent"]["provider"] == "local_rules"

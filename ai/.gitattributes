@@ -2,3 +2,6 @@
 data/neural/*.csv -text whitespace=cr-at-eol
 models/rubert-tiny2-v2/vocab.txt -text -diff
 models/**/*.safetensors -text -diff
+
+# Native cmd launcher must survive Windows checkouts with a usable batch format.
+start-windows.cmd text eol=crlf

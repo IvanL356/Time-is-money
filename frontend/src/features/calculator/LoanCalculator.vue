@@ -3,70 +3,41 @@
         <div class="calc__form">
             <div class="calc__field">
                 <div class="calc__label-row">
-                    <span>
-                        Сумма кредита
-                    </span>
+                    <span>Сумма кредита</span>
                     <b>
-                        {{ formatRub(amount) }}
+                        <NumberFlow :value="amount" locales="ru-RU"
+                            :format="{ style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }" />
                     </b>
                 </div>
                 <input v-model.number="amount" type="range" min="100000" max="30000000" step="10000" />
-                <div class="calc__limits">
-                    <span>
-                        100 тыс. ₽
-                    </span>
-                    <span>
-                        30 млн ₽
-                    </span>
-                </div>
+                <div class="calc__limits"><span>100 тыс. ₽</span><span>30 млн ₽</span></div>
             </div>
 
             <div class="calc__field">
                 <div class="calc__label-row">
-                    <span>
-                        Срок кредитования
-                    </span>
+                    <span>Срок кредитования</span>
                     <b>
-                        {{ pluralizeMonths(term) }}
+                        <NumberFlow :value="term" locales="ru-RU" suffix=" мес." />
                     </b>
                 </div>
                 <input v-model.number="term" type="range" min="3" max="60" step="1" />
-                <div class="calc__limits">
-                    <span>
-                        3 мес.
-                    </span>
-                    <span>
-                        60 мес.
-                    </span>
-                </div>
+                <div class="calc__limits"><span>3 мес.</span><span>60 мес.</span></div>
             </div>
 
             <div class="calc__field">
                 <div class="calc__label-row">
-                    <span>
-                        Процентная ставка
-                    </span>
+                    <span>Процентная ставка</span>
                     <b>
-                        {{ rate.toFixed(1).replace('.', ',') }}%
+                        <NumberFlow :value="rate / 100" locales="ru-RU"
+                            :format="{ style: 'percent', maximumFractionDigits: 1 }" />
                     </b>
                 </div>
-                <input v-model.number="rate" type="range" min="8" max="35" step="0.1" />
-                <div class="calc__limits">
-                    <span>
-                        8%
-                    </span>
-                    <span>
-                        35%
-                    </span>
-                </div>
+                <input v-model.number="rate" type="range" min="15" max="35" step="0.1" />
+                <div class="calc__limits"><span>15%</span><span>35%</span></div>
             </div>
 
             <div class="calc__field">
-                <div class="calc__label-row">
-                    <span>
-                        Тип платежа
-                    </span>
-                </div>
+                <div class="calc__label-row"><span>Тип платежа</span></div>
                 <div class="calc__seg">
                     <button type="button" :class="{ 'calc__seg-btn--active': paymentType === 'ann' }"
                         class="calc__seg-btn" @click="paymentType = 'ann'">
@@ -85,39 +56,37 @@
                 {{ paymentType === 'ann' ? 'Ежемесячный платёж' : 'Первый платёж (далее снижается)' }}
             </div>
             <div class="calc__result-amount">
-                {{ formatRub(result.firstPayment) }}
+                <NumberFlow :value="result.firstPayment" locales="ru-RU"
+                    :format="{ style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }" />
             </div>
 
             <div class="calc__meter">
                 <i :style="{ width: `${Math.min(100, paymentLoad)}%`, background: loadColor }" aria-hidden="true" />
             </div>
-            <p v-if="avgProfit > 0" class="calc__load">
-                {{ loadText }}
-            </p>
+            <p v-if="avgProfit > 0" class="calc__load">{{ loadText }}</p>
 
             <dl class="calc__rows">
                 <div>
-                    <dt>
-                        Переплата
-                    </dt>
+                    <dt>Переплата</dt>
                     <dd>
-                        {{ formatRub(result.overpayment) }}
+                        <NumberFlow :value="result.overpayment" locales="ru-RU"
+                            :format="{ style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }" />
                     </dd>
                 </div>
                 <div>
-                    <dt>
-                        Всего к возврату
-                    </dt>
+                    <dt>Всего к возврату</dt>
                     <dd>
-                        {{ formatRub(result.total) }}
+                        <NumberFlow :value="result.total" locales="ru-RU"
+                            :format="{ style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }" />
                     </dd>
                 </div>
                 <div v-if="avgProfit > 0">
-                    <dt>
-                        Нагрузка на прибыль
-                    </dt>
+                    <dt>Нагрузка на прибыль</dt>
                     <dd :style="{ color: loadColor }">
-                        {{ paymentLoad > 500 ? '> 500%' : `${Math.round(paymentLoad)}%` }}
+                        <template v-if="paymentLoad > 500">> 500%</template>
+                        <template v-else>
+                            <NumberFlow :value="Math.round(paymentLoad)" suffix="%" />
+                        </template>
                     </dd>
                 </div>
             </dl>
@@ -130,9 +99,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import NumberFlow from '@number-flow/vue'
 import { calculatePayment } from '@/lib/calculations'
-import { formatRub, pluralizeMonths } from '@/lib/format'
 import type { PaymentType } from '@/types/company'
 
 interface Props {
@@ -150,17 +119,8 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const emit = defineEmits<{
-    apply: [
-        payload: {
-            amount: number
-            term: number
-            rate: number
-            type: PaymentType
-            payment: number
-            total: number
-            overpayment: number
-        },
-    ]
+    apply: [payload: { amount: number; term: number; rate: number; type: PaymentType; payment: number; total: number; overpayment: number }]
+    update: [payload: { amount: number; term: number; rate: number; monthlyPayment: number }]
 }>()
 
 const amount = ref(props.defaultAmount)
@@ -186,6 +146,15 @@ const loadText = computed(() => {
     if (paymentLoad.value > 30) return 'Допустимая нагрузка, но без большого запаса.'
     return 'Комфортная нагрузка на прибыль.'
 })
+
+watch([amount, term, rate], () => {
+    emit('update', {
+        amount: amount.value,
+        term: term.value,
+        rate: rate.value,
+        monthlyPayment: result.value.firstPayment
+    })
+}, { immediate: true })
 
 function onApply(): void {
     emit('apply', {
@@ -238,11 +207,11 @@ defineExpose({ applyPreset })
     justify-content: space-between;
     gap: 10px;
     font-size: 12px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
 
     b {
         font-size: 14px;
-        color: $color-ink;
+        color: var(--color-ink);
         font-weight: 500;
     }
 }
@@ -251,13 +220,13 @@ defineExpose({ applyPreset })
     display: flex;
     justify-content: space-between;
     font-size: 10.5px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
 }
 
 .calc__seg {
     display: flex;
-    background: #f1f2f3;
-    border-radius: $radius-sm;
+    background: var(--color-bg-muted);
+    border-radius: var(--radius-sm);
     padding: 3px;
 }
 
@@ -265,28 +234,28 @@ defineExpose({ applyPreset })
     flex: 1;
     padding: 9px 6px;
     font-size: 11px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
     border-radius: 6px;
     transition: background $transition-base, color $transition-base;
 
     &--active {
-        background: #fff;
-        color: $color-ink;
+        background: var(--color-bg-surface);
+        color: var(--color-ink);
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
     }
 }
 
 .calc__result {
     padding: 20px;
-    background: $color-bg-muted;
-    border-radius: $radius-md;
+    background: var(--color-bg-muted);
+    border-radius: var(--radius-md);
     display: flex;
     flex-direction: column;
 }
 
 .calc__result-label {
     font-size: 12px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
 }
 
 .calc__result-amount {
@@ -299,7 +268,7 @@ defineExpose({ applyPreset })
 
 .calc__meter {
     height: 4px;
-    background: #e3e5e8;
+    background: var(--color-line);
     border-radius: 4px;
     overflow: hidden;
     margin: 14px 0 8px;
@@ -313,7 +282,7 @@ defineExpose({ applyPreset })
 
 .calc__load {
     font-size: 11.5px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
     margin-bottom: 12px;
 }
 
@@ -327,7 +296,7 @@ defineExpose({ applyPreset })
         justify-content: space-between;
         gap: 12px;
         padding: 8px 0;
-        border-bottom: 1px solid $color-line;
+        border-bottom: 1px solid var(--color-line);
         font-size: 12px;
 
         &:last-child {
@@ -336,7 +305,7 @@ defineExpose({ applyPreset })
     }
 
     dt {
-        color: $color-ink-soft;
+        color: var(--color-ink-soft);
     }
 
     dd {

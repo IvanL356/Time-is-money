@@ -11,7 +11,7 @@ from enum import StrEnum
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy import JSON, DateTime, MetaData, event, func
+from sqlalchemy import JSON, BigInteger, DateTime, Integer, MetaData, event, func
 from sqlalchemy import Enum as SAEnum
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -19,7 +19,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.core.config import settings
 
-# Имена ограничений и индексов совпадают с DDL в docs/sql: companies_slug_key, consultations_company_id_fkey…
+# Имена ограничений и индексов совпадают с DDL в docs/sql: users_email_key, company_members_user_id_fkey…
 NAMING_CONVENTION = {
     "ix": "%(table_name)s_%(column_0_N_name)s_idx",
     "uq": "%(table_name)s_%(column_0_N_name)s_key",
@@ -62,6 +62,10 @@ class CatalogBase(DeclarativeBase):
 
 # В PostgreSQL — JSONB (индексируется, быстрее), в SQLite — обычный JSON
 JsonType = JSON().with_variant(JSONB(), "postgresql")
+
+# Ключ, растущий по порядку вставки, — для журналов и очередей, которые читаются строго по порядку.
+# В SQLite автоинкремент есть только у INTEGER PRIMARY KEY, в PostgreSQL — BIGSERIAL
+SerialId = BigInteger().with_variant(Integer, "sqlite")
 
 
 def utcnow() -> datetime:

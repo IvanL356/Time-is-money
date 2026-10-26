@@ -52,6 +52,4 @@ htmlcov/
 
 # Generated, pinned exports for the integrated Docker stand
 .local-stack/
-
-# Local runtime state: exchange replay database (run-local.py)
-.data/
+*.gguf

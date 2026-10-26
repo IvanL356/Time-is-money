@@ -6,21 +6,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.consultations.infrastructure.models import Consultation, ConsultationMessage
 
 
-async def list_by_guest(session: AsyncSession, guest_session_id: uuid.UUID) -> list[Consultation]:
+async def list_by_user(session: AsyncSession, user_id: uuid.UUID) -> list[Consultation]:
     query = (
-        select(Consultation)
-        .where(Consultation.guest_session_id == guest_session_id)
-        .order_by(Consultation.created_at.desc())
+        select(Consultation).where(Consultation.user_id == user_id).order_by(Consultation.created_at.desc())
     )
     return list(await session.scalars(query))
 
 
 async def get_owned(
-    session: AsyncSession, consultation_id: uuid.UUID, guest_session_id: uuid.UUID
+    session: AsyncSession, consultation_id: uuid.UUID, user_id: uuid.UUID
 ) -> Consultation | None:
-    query = select(Consultation).where(
-        Consultation.id == consultation_id, Consultation.guest_session_id == guest_session_id
-    )
+    query = select(Consultation).where(Consultation.id == consultation_id, Consultation.user_id == user_id)
     return await session.scalar(query)
 
 

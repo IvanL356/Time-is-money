@@ -67,6 +67,26 @@ def consult(text: str, result: dict) -> dict:
     return adviser(text, result)
 
 
+def _phrase_collecting(
+    response: dict, *, dialogue: list[dict] | None = None, facts: dict | None = None
+) -> dict:
+    """Generate from the actual conversation while keeping intake authoritative."""
+    if response["stage"] != "collecting" or dialogue_backend() != "local":
+        return response
+    from .local_language import converse_question
+
+    missing = response.get("missing_fields", [])
+    if not dialogue:
+        response.update(question_backend="deterministic", question_error=None)
+        return response
+    question = converse_question(dialogue, missing, facts or {}, response["content"])
+    response["content"] = question["content"]
+    response["question_backend"] = question["backend"]
+    response["question_error"] = question["error"]
+    response["question_mode"] = question.get("mode")
+    return response
+
+
 class StartPayload(BaseModel):
     """Opening context contains no user turn or fabricated loan application."""
 
@@ -92,21 +112,17 @@ def start_chat(payload: dict) -> dict:
         or not intake["content"].strip()
     ):
         raise ModelUnavailable("intake_unavailable")
-    return {
-        "content": intake["content"],
-        "extracted": {
-            "amount": None,
-            "term_months": None,
-            "purpose": None,
-            "has_collateral": None,
-        },
-        "goal": None,
-        "business": _business(trusted),
-        "stage": "collecting",
-        "missing_fields": intake.get("missing_fields", []),
-        "unknown_fields": intake.get("unknown_fields", []),
-        "assistant_backend": dialogue_backend(),
-    }
+    return _phrase_collecting(
+        {
+            "content": intake["content"],
+            "extracted": {"amount": None, "term_months": None, "purpose": None},
+            "business": _business(trusted),
+            "stage": "collecting",
+            "missing_fields": intake.get("missing_fields", []),
+            "unknown_fields": intake.get("unknown_fields", []),
+            "assistant_backend": dialogue_backend(),
+        }
+    )
 
 
 class ModelUnavailable(RuntimeError):
@@ -153,11 +169,6 @@ def loan_purpose(result: dict, text: str) -> str | None:
         if re.search(r"ремонт|расшир|откры|точк|развит", text, re.IGNORECASE):
             return "expansion"
     return None
-
-
-def _has_collateral(slots: dict) -> bool | None:
-    """Collateral is a loan fact the backend checks; unknown stays None, not False."""
-    return {"yes": True, "none": False}.get(slots.get("collateral"))
 
 
 def _business(slots: dict) -> dict:
@@ -229,10 +240,7 @@ def reply_to_chat(
             "amount": slots.get("amount"),
             "term_months": slots.get("term_months"),
             "purpose": None,
-            "has_collateral": _has_collateral(slots),
         },
-        # The user's own words for the goal, until the classifier names a category.
-        "goal": intake.get("goal"),
         "business": _business(slots),
         "stage": stage,
         "missing_fields": intake.get("missing_fields", []),
@@ -242,7 +250,11 @@ def reply_to_chat(
     if include_prediction:
         response["prediction"] = None
     if stage != "ready":
-        return response
+        return _phrase_collecting(
+            response,
+            dialogue=dialogue,
+            facts={**slots, "goal": intake.get("goal")},
+        )
 
     goal = intake.get("goal")
     if (
@@ -264,7 +276,6 @@ def reply_to_chat(
         key for key in result["missing_slots"] if key not in unknown
     ]
     uncertain = result["needs_clarification"] or result["intent"] == "consultation"
-    purpose = None if uncertain else loan_purpose(result, goal)
     if retrieve_products and uncertain:
         result["catalog"] = {
             "status": "needs_clarification",
@@ -277,7 +288,6 @@ def reply_to_chat(
             result["intent"],
             result["slots"],
             needs_clarification=False,
-            purpose=purpose,
         )
     else:
         result["catalog"] = None
@@ -288,11 +298,13 @@ def reply_to_chat(
         raise ModelUnavailable("consultant_unavailable")
     result["agent"] = agent
     response.update(content=agent["question"], business=_business(result["slots"]))
-    response["extracted"]["purpose"] = purpose
+    response["extracted"]["purpose"] = loan_purpose(result, goal)
     response["catalog"] = result["catalog"]
     if uncertain and dialogue_backend() == "local":
         response["stage"] = "collecting"
         response["missing_fields"] = ["goal"]
     if include_prediction:
         response["prediction"] = result
-    return response
+    return _phrase_collecting(
+        response, dialogue=dialogue, facts={**slots, "goal": goal}
+    )

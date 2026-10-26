@@ -1,0 +1,21 @@
+meta {
+  name: Действующие правила
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/bank/rules
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{analystToken}}
+}
+
+tests {
+  test("ответ 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

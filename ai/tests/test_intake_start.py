@@ -85,7 +85,9 @@ def start(monkeypatch, tmp_path):
     monkeypatch.setattr(api, "retrieve_catalog", forbidden)
     monkeypatch.setattr(chat, "retrieve_catalog", forbidden)
     app = api.create_app(
-        backend="transformer", exchange_path=tmp_path / "exchange.sqlite3"
+        chat_mode="intake",
+        backend="transformer",
+        exchange_path=tmp_path / "exchange.sqlite3",
     )
     return TestClient(app), state, calls, tmp_path
 
@@ -104,9 +106,7 @@ def test_start_calls_gemini_with_empty_dialogue_and_returns_full_checklist(start
         "amount": None,
         "term_months": None,
         "purpose": None,
-        "has_collateral": None,
     }
-    assert payload["goal"] is None
     assert "credit_rating" not in payload["missing_fields"]
     assert len(calls) == 1
     sent = json.loads(calls[0][0][1]["content"])
@@ -123,6 +123,7 @@ def test_start_replay_survives_app_restart_without_second_gemini_call(start):
     assert client.post("/chat/start", json=repeated).json() == first.json()
     restarted = TestClient(
         api.create_app(
+            chat_mode="intake",
             backend="transformer",
             exchange_path=tmp_path / "exchange.sqlite3",
         )

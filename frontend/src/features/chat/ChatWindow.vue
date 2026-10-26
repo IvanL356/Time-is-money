@@ -44,6 +44,30 @@
             </div>
         </div>
 
+        <Transition name="fade">
+            <div v-if="isSubmitting" class="chat__submit-checklist">
+                <div class="chat__submit-title">Заявка: Кредит по расчёту</div>
+                <ul class="chat__submit-steps">
+                    <li :class="{ 'is-done': submitSteps >= 1 }">
+                        <i :class="submitSteps >= 1 ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'" />
+                        Параметры кредита зафиксированы
+                    </li>
+                    <li :class="{ 'is-done': submitSteps >= 2 }">
+                        <i :class="submitSteps >= 2 ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'" />
+                        Выписка и отчётность приложены к заявке
+                    </li>
+                    <li :class="{ 'is-done': submitSteps >= 3 }">
+                        <i :class="submitSteps >= 3 ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'" />
+                        Рассчитана долговая нагрузка
+                    </li>
+                    <li :class="{ 'is-done': submitSteps >= 4 }">
+                        <i :class="submitSteps >= 4 ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'" />
+                        Заявка отправлена на рассмотрение
+                    </li>
+                </ul>
+            </div>
+        </Transition>
+
         <button v-if="showDetails && hasDetailsContent" type="button" class="chat__details-toggle"
             :class="{ 'chat__details-toggle--active': detailsOpen }" :aria-expanded="detailsOpen"
             @click="toggleDetails">
@@ -73,6 +97,16 @@
             <i class="fa-solid fa-wifi" aria-hidden="true" />
             Нет подключения к интернету
         </p>
+
+        <div class="chat__action-buttons">
+            <button type="button" class="btn btn--primary btn--block" @click="startSubmission"
+                :disabled="chat.isBusy || isSubmitting">
+                <i class="fa-solid fa-paper-plane" /> Отправить заявку на рассмотрение
+            </button>
+            <button type="button" class="btn btn--block" @click="$emit('change-conditions')" :disabled="chat.isBusy">
+                <i class="fa-solid fa-sliders" /> Изменить условия в калькуляторе
+            </button>
+        </div>
 
         <form class="chat__composer" @submit.prevent="onSubmit">
             <input ref="inputRef" v-model="input" type="text" :placeholder="placeholder"
@@ -112,6 +146,11 @@ const props = withDefaults(defineProps<Props>(), {
     showDetails: true,
 })
 
+const emit = defineEmits<{
+    'change-conditions': []
+    'submit-application': []
+}>()
+
 const chat = useChatStore()
 const input = ref('')
 const composing = ref(false)
@@ -122,6 +161,9 @@ const isAtBottom = ref(true)
 const newCount = ref(0)
 const detailsOpen = ref(false)
 const hasUnseenDetails = ref(false)
+
+const isSubmitting = ref(false)
+const submitSteps = ref(0)
 
 const showScrollDown = computed(() => !isAtBottom.value || newCount.value > 0)
 
@@ -202,6 +244,26 @@ async function submitText(text: string): Promise<void> {
     if (!trimmed || chat.isBusy || !online.value) return
     input.value = ''
     await chat.send(trimmed)
+}
+
+async function startSubmission() {
+    if (isSubmitting.value) return
+    isSubmitting.value = true
+    submitSteps.value = 1
+
+    await new Promise(r => setTimeout(r, 600))
+    submitSteps.value = 2
+    await new Promise(r => setTimeout(r, 600))
+    submitSteps.value = 3
+    await new Promise(r => setTimeout(r, 600))
+    submitSteps.value = 4
+
+    await new Promise(r => setTimeout(r, 1000))
+
+    isSubmitting.value = false
+    submitSteps.value = 0
+
+    emit('submit-application')
 }
 
 function onSubmit(): void {
@@ -296,9 +358,9 @@ defineExpose({
 .chat {
     display: flex;
     flex-direction: column;
-    background: $color-bg-surface;
-    border: 1px solid $color-line;
-    border-radius: $radius-lg;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
     overflow: hidden;
     max-height: min(720px, calc(100vh - 120px));
     min-height: 500px;
@@ -318,9 +380,9 @@ defineExpose({
     align-items: center;
     gap: 12px;
     padding: 18px 18px 14px;
-    border-bottom: 1px solid $color-line;
+    border-bottom: 1px solid var(--color-line);
     flex-shrink: 0;
-    background: $color-bg-surface;
+    background: var(--color-bg-surface);
 }
 
 .chat__avatar {
@@ -328,7 +390,7 @@ defineExpose({
     height: 36px;
     flex: 0 0 36px;
     border-radius: 11px;
-    background: $color-accent;
+    background: var(--color-accent);
     color: #fff;
     display: grid;
     place-items: center;
@@ -349,7 +411,7 @@ defineExpose({
     small {
         display: block;
         margin-top: 2px;
-        color: $color-ink-soft;
+        color: var(--color-ink-soft);
         font-size: 11px;
 
         &::before {
@@ -359,23 +421,23 @@ defineExpose({
             height: 5px;
             margin-right: 5px;
             border-radius: 50%;
-            background: $color-positive;
+            background: var(--color-positive);
             vertical-align: 1px;
         }
     }
 }
 
 .chat[aria-busy='true'] .chat__heading small::before {
-    background: $color-warn;
+    background: var(--color-warn);
 }
 
 .chat__context {
     margin: 0 18px;
     padding: 10px 0;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
     font-size: 11.5px;
     line-height: 1.5;
-    border-bottom: 1px solid $color-line;
+    border-bottom: 1px solid var(--color-line);
     flex-shrink: 0;
 }
 
@@ -412,13 +474,13 @@ defineExpose({
 }
 
 .msg--bot {
-    background: $color-bg-muted;
+    background: var(--color-bg-muted);
     align-self: flex-start;
     border-bottom-left-radius: 4px;
 }
 
 .msg--user {
-    background: $color-accent-soft;
+    background: var(--color-accent-soft);
     align-self: flex-end;
     border-bottom-right-radius: 4px;
 }
@@ -427,13 +489,13 @@ defineExpose({
     display: flex;
     align-items: center;
     gap: 12px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
 }
 
 .msg--error {
-    border: 1px solid #efcfca;
-    background: #fff7f5;
-    color: $color-negative;
+    border: 1px solid var(--color-negative-soft);
+    background: var(--color-negative-soft);
+    color: var(--color-negative);
 }
 
 .msg__pending-label {
@@ -448,7 +510,7 @@ defineExpose({
         width: 5px;
         height: 5px;
         border-radius: 50%;
-        background: $color-ink-soft;
+        background: var(--color-ink-soft);
         animation: chat-typing 1s infinite;
 
         &:nth-child(2) {
@@ -474,7 +536,7 @@ defineExpose({
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: $color-ink;
+    background: var(--color-negative);
     color: #fff;
     display: grid;
     place-items: center;
@@ -482,12 +544,12 @@ defineExpose({
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
     cursor: pointer;
     transition:
-        background $transition-base,
-        transform $transition-base;
+        background var(--transition-base),
+        transform var(--transition-base);
     z-index: 4;
 
     &:hover {
-        background: #000;
+        background: var(--color-negative);
         transform: translateY(-1px);
     }
 
@@ -504,7 +566,7 @@ defineExpose({
     height: 18px;
     padding: 0 5px;
     border-radius: 9px;
-    background: $color-accent;
+    background: var(--color-accent);
     color: #fff;
     font-size: 10px;
     font-weight: 700;
@@ -533,36 +595,36 @@ defineExpose({
     align-self: flex-start;
     margin: 10px 18px 0;
     padding: 7px 12px;
-    border: 1px solid $color-line;
+    border: 1px solid var(--color-line);
     border-radius: 999px;
-    background: $color-bg-surface;
-    color: $color-ink-soft;
+    background: var(--color-bg-surface);
+    color: var(--color-ink-soft);
     font-size: 11.5px;
     font-weight: 500;
     cursor: pointer;
     flex-shrink: 0;
     transition:
-        color $transition-base,
-        border-color $transition-base,
-        background $transition-base;
+        color var(--transition-base),
+        border-color var(--transition-base),
+        background var(--transition-base);
 
     i {
         font-size: 11px;
     }
 
     &:hover {
-        color: $color-ink;
-        border-color: #aeb1b6;
+        color: var(--color-ink);
+        border-color: var(--color-line);
     }
 
     &--active {
-        background: $color-ink;
-        border-color: $color-ink;
+        background: var(--color-ink);
+        border-color: var(--color-ink);
         color: #fff;
 
         &:hover {
             color: #fff;
-            border-color: $color-ink;
+            border-color: var(--color-ink);
         }
     }
 }
@@ -572,7 +634,7 @@ defineExpose({
     height: 18px;
     padding: 0 5px;
     border-radius: 9px;
-    background: $color-accent;
+    background: var(--color-accent);
     color: #fff;
     font-size: 10px;
     font-weight: 700;
@@ -591,20 +653,20 @@ defineExpose({
 
 .chat__chip {
     padding: 8px 10px;
-    border: 1px solid $color-line;
-    border-radius: $radius-sm;
-    background: $color-bg-surface;
-    color: $color-ink-soft;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-surface);
+    color: var(--color-ink-soft);
     font-size: 11px;
     text-align: left;
     cursor: pointer;
     transition:
-        color $transition-base,
-        border-color $transition-base;
+        color var(--transition-base),
+        border-color var(--transition-base);
 
     &:hover:not(:disabled) {
-        color: $color-ink;
-        border-color: #aeb1b6;
+        color: var(--color-ink);
+        border-color: var(--color-line);
     }
 
     &:disabled {
@@ -623,9 +685,9 @@ defineExpose({
     display: flex;
     gap: 8px;
     padding: 14px 18px 18px;
-    border-top: 1px solid $color-line;
+    border-top: 1px solid var(--color-line);
     flex-shrink: 0;
-    background: $color-bg-surface;
+    background: var(--color-bg-surface);
 }
 
 .chat__composer input {
@@ -633,28 +695,28 @@ defineExpose({
     min-width: 0;
     min-height: 44px;
     padding: 11px 12px;
-    background: $color-bg-muted;
-    border: 1px solid $color-line;
-    border-radius: $radius-md;
+    background: var(--color-bg-muted);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
     font-size: 13px;
-    transition: border-color $transition-base;
+    transition: border-color var(--transition-base);
 
     &:focus {
         outline: none;
-        border-color: $color-accent;
+        border-color: var(--color-accent);
     }
 }
 
 .chat__composer button {
     width: 44px;
     flex-shrink: 0;
-    border-radius: $radius-md;
-    background: $color-accent;
+    border-radius: var(--radius-md);
+    background: var(--color-accent);
     color: #fff;
-    transition: background $transition-base;
+    transition: background var(--transition-base);
 
     &:hover:not(:disabled) {
-        background: $color-accent-dark;
+        background: var(--color-accent-dark);
     }
 
     &:disabled {
@@ -668,9 +730,9 @@ defineExpose({
     gap: 8px;
     margin: 0 18px;
     padding: 10px 12px;
-    border-radius: $radius-sm;
-    background: #fff8ec;
-    color: $color-warn;
+    border-radius: var(--radius-sm);
+    background: var(--color-warn-soft);
+    color: var(--color-warn);
     font-size: 12px;
 
     i {
@@ -689,8 +751,74 @@ defineExpose({
 
 .chat__retry-hint {
     font-size: 11px;
-    color: $color-ink-soft;
+    color: var(--color-ink-soft);
     flex: 1;
+}
+
+.chat__submit-checklist {
+    margin: 0 18px 16px;
+    padding: 16px;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.chat__submit-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--color-ink);
+}
+
+.chat__submit-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--color-ink-soft);
+        transition: color 0.3s ease;
+
+        i {
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        &.is-done {
+            color: var(--color-ink);
+
+            i {
+                color: var(--color-positive);
+            }
+        }
+    }
+}
+
+.chat__action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 18px 5px;
+    flex-shrink: 0;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
+    transform: translateY(10px);
 }
 
 @media (prefers-reduced-motion: reduce) {

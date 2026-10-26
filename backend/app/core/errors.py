@@ -11,9 +11,11 @@ class AppError(Exception):
     code = "bad_request"
     detail = "Некорректный запрос"
 
-    def __init__(self, detail: str | None = None) -> None:
+    def __init__(self, detail: str | None = None, **extra) -> None:
         if detail:
             self.detail = detail
+        # Дополнительные поля ответа — например, список того, что нужно исправить в заявке
+        self.extra = extra
         super().__init__(self.detail)
 
 

@@ -1,17 +1,9 @@
 """Денежные расчёты подбора: платёж, рейтинг, форматирование сумм."""
 
+from app.core.money import annuity_payment, format_rub
 from app.modules.catalog.domain.values import CreditProductData
 
-
-def format_rub(value: int) -> str:
-    return f"{value:,}".replace(",", " ") + " ₽"
-
-
-def annuity_payment(amount: int, annual_rate: float, term_months: int) -> int:
-    monthly_rate = annual_rate / 12 / 100
-    if monthly_rate == 0:
-        return round(amount / term_months)
-    return round(amount * monthly_rate / (1 - (1 + monthly_rate) ** -term_months))
+__all__ = ["annuity_payment", "estimated_rate", "final_score", "format_rub"]  # платёж и формат — из ядра
 
 
 def estimated_rate(product: CreditProductData, probability: float) -> float:

@@ -5,7 +5,7 @@ from httpx import AsyncClient
 def preflight(origin: str) -> dict:
     return {
         "Origin": origin,
-        "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Method": "PATCH",
         "Access-Control-Request-Headers": "authorization,content-type",
     }
 
@@ -19,14 +19,13 @@ def preflight(origin: str) -> dict:
     ],
 )
 async def test_local_frontend_is_allowed(client: AsyncClient, origin: str):
-    for path in ("/api/companies", "/assistant/chats"):
-        resp = await client.options(path, headers=preflight(origin))
-        assert resp.status_code == 200, path
-        assert resp.headers["access-control-allow-origin"] == origin
-        assert "POST" in resp.headers["access-control-allow-methods"]
+    resp = await client.options("/api/v1/companies", headers=preflight(origin))
+    assert resp.status_code == 200
+    assert resp.headers["access-control-allow-origin"] == origin
+    assert "PATCH" in resp.headers["access-control-allow-methods"]
 
 
 async def test_foreign_origin_is_rejected(client: AsyncClient):
-    resp = await client.options("/api/companies", headers=preflight("https://evil.example.com"))
+    resp = await client.options("/api/v1/companies", headers=preflight("https://evil.example.com"))
     assert resp.status_code == 400
     assert "access-control-allow-origin" not in resp.headers

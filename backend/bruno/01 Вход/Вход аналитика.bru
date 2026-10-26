@@ -1,0 +1,30 @@
+meta {
+  name: Вход аналитика
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/login
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  username: analyst@demo.alfa-credit.test
+  password: {{password}}
+}
+
+script:post-response {
+  bru.setVar("analystToken", res.body.access_token);
+}
+
+tests {
+  test("ответ 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+
+docs {
+  Тестовые учётные записи и пароль — docs/TEST_DATA.md (DEMO_USER_PASSWORD).
+}

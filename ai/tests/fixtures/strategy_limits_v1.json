@@ -1,0 +1,148 @@
+{
+  "version": "strategy-limits-v1",
+  "months": 6,
+  "company_strategy": "growth",
+  "grade": "A",
+  "grade_source": "profile",
+  "score": 99.0,
+  "products": [
+    {
+      "product_slug": "express-loan",
+      "title": "Экспресс-кредит",
+      "strategy": "balance",
+      "strategy_title": "Найти баланс",
+      "matches_company_strategy": false,
+      "term_months": 6,
+      "rate": 21.5,
+      "multiplier": 5.6,
+      "min_score": 66.0,
+      "available": true,
+      "checks": [
+        {
+          "code": "min_score",
+          "title": "Скоринг S ≥ 66",
+          "status": "passed",
+          "detail": null
+        },
+        {
+          "code": "avg_profit_positive",
+          "title": "Средняя прибыль P̄ > 0",
+          "status": "passed",
+          "detail": null
+        },
+        {
+          "code": "avg_revenue_positive",
+          "title": "Средняя выручка R̄ > 0",
+          "status": "passed",
+          "detail": null
+        }
+      ],
+      "avg_profit": 125000,
+      "avg_revenue": 1325000,
+      "total_revenue": 7950000,
+      "profit_base": 125000,
+      "debt_burden": 30.0,
+      "monthly_payment": 37500,
+      "limit_by_payment": 210000,
+      "limit_by_revenue": 397500,
+      "limit": 210000,
+      "displayed_load": 30.0
+    },
+    {
+      "product_slug": "working-capital",
+      "title": "Оборотный кредит",
+      "strategy": "profitability",
+      "strategy_title": "Выйти в плюс",
+      "matches_company_strategy": false,
+      "term_months": 12,
+      "rate": 19.0,
+      "multiplier": 10.8,
+      "min_score": 99.0,
+      "available": true,
+      "checks": [
+        {
+          "code": "min_score",
+          "title": "Скоринг S ≥ 99",
+          "status": "passed",
+          "detail": null
+        },
+        {
+          "code": "avg_profit_positive",
+          "title": "Средняя прибыль P̄ > 0",
+          "status": "passed",
+          "detail": null
+        },
+        {
+          "code": "last_profit_not_negative",
+          "title": "Прибыль за последний месяц P₆ ≥ 0",
+          "status": "passed",
+          "detail": null
+        },
+        {
+          "code": "revenue_6m_3m",
+          "title": "Выручка за 6 месяцев ≥ 3 000 000 ₽",
+          "status": "passed",
+          "detail": null
+        }
+      ],
+      "avg_profit": 125000,
+      "avg_revenue": 1325000,
+      "total_revenue": 7950000,
+      "profit_base": 125000,
+      "debt_burden": 46.0,
+      "monthly_payment": 57500,
+      "limit_by_payment": 621000,
+      "limit_by_revenue": 1325000,
+      "limit": 620000,
+      "displayed_load": 46.0
+    },
+    {
+      "product_slug": "investment",
+      "title": "Инвестиционный кредит",
+      "strategy": "growth",
+      "strategy_title": "Нарастить выручку",
+      "matches_company_strategy": true,
+      "term_months": 36,
+      "rate": 17.5,
+      "multiplier": 27.8,
+      "min_score": 99.0,
+      "available": true,
+      "checks": [
+        {
+          "code": "min_score",
+          "title": "Скоринг S ≥ 99",
+          "status": "passed",
+          "detail": null
+        },
+        {
+          "code": "avg_profit_positive",
+          "title": "Средняя прибыль P̄ > 0",
+          "status": "passed",
+          "detail": null
+        },
+        {
+          "code": "profit_growth",
+          "title": "Прибыль выросла: P₆ > P₁",
+          "status": "passed",
+          "detail": null
+        },
+        {
+          "code": "avg_revenue_1m",
+          "title": "Средняя выручка R̄ ≥ 1 000 000 ₽ в месяц",
+          "status": "passed",
+          "detail": null
+        }
+      ],
+      "avg_profit": 125000,
+      "avg_revenue": 1325000,
+      "total_revenue": 7950000,
+      "profit_base": 162500,
+      "debt_burden": 59.0,
+      "monthly_payment": 95875,
+      "limit_by_payment": 2665325,
+      "limit_by_revenue": 5300000,
+      "limit": 2660000,
+      "displayed_load": 76.7
+    }
+  ]
+}

@@ -32,14 +32,13 @@ class Config(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     ENVIRONMENT: Environment = Environment.LOCAL
-    APP_VERSION: str = "0.2.0"
+    APP_VERSION: str = "1.0.0"
 
-    # Все ручки API — под этим префиксом: корень сайта в монолите отдаёт фронтенд
-    API_PREFIX: str = "/api"
-    # Чат с ассистентом и гостевая сессия — по адресам, которые зашиты во фронтенде (/assistant/*)
-    ASSISTANT_PREFIX: str = "/assistant"
+    # Все ручки API — под этим префиксом: корень сайта в монолите отдаёт фронтенд.
+    # Версия в адресе: несовместимые изменения контракта пойдут в /api/v2, v1 продолжит работать
+    API_PREFIX: str = "/api/v1"
 
-    # Две БД (docs/DATABASE.md): core — гостевые сессии, компании, консультации;
+    # Две БД (docs/DATABASE.md): core — пользователи, компании, консультации;
     # catalog — кредитные продукты. Старые имена переменных тоже принимаются
     CORE_DATABASE_URL: str = Field(validation_alias=AliasChoices("CORE_DATABASE_URL", "USERS_DATABASE_URL"))
     CATALOG_DATABASE_URL: str = Field(
@@ -53,23 +52,48 @@ class Config(BaseSettings):
     # Папка собранного фронтенда (index.html и ресурсы). Задана — сайт отдаётся с корня «/»
     FRONTEND_DIST_DIR: str = ""
 
-    SENTRY_DSN: str | None = None
-
-    @field_validator("API_PREFIX", "ASSISTANT_PREFIX")
+    @field_validator("API_PREFIX")
     @classmethod
     def _normalize_prefix(cls, value: str) -> str:
-        """«api», «/api/» → «/api»; пусто — ручки с корня (как в прошлой версии)."""
+        """«api/v1», «/api/v1/» → «/api/v1»; пусто — ручки с корня."""
         value = value.strip().strip("/")
         return f"/{value}" if value else ""
 
 
 settings = Config()
 
+DESCRIPTION = """Кредитный конвейер для малого бизнеса — от потребности до выдачи кредита.
+
+**Клиент**: компании (по ИНН — из ЕГРЮЛ/ЕГРИП и ФНС), подбор продуктов с объяснением, калькулятор,
+пошаговая заявка, уточнения, решение банка с причинами и подсказками, оформление и выдача.
+**Банк**: очередь ручной проверки, решение менеджера, действующие правила, журнал аудита.
+
+Внешние источники — локальные моки, данные — синтетические, подписание и выдача смоделированы.
+Описание для фронтенда — `docs/API.md`, статусы заявки — `docs/STATE_MACHINE.md`."""
+
+# Группы ручек в Swagger — в порядке пути клиента, затем банк
+OPENAPI_TAGS = [
+    {"name": "Вход", "description": "Регистрация клиента, вход, кто я (роль — какой кабинет показать)"},
+    {"name": "Компании", "description": "Компании пользователя: заведение по ИНН, профиль, показатели"},
+    {"name": "Каталог кредитов", "description": "Продукты банка и их условия — без входа"},
+    {"name": "Калькулятор", "description": "Платёж, переплата и график — без входа"},
+    {"name": "Подбор кредита", "description": "Подходящие продукты с объяснением и шансами одобрения"},
+    {"name": "Консультации", "description": "Диалог с ассистентом: потребность → подбор → черновик заявки"},
+    {"name": "Заявки", "description": "Черновик, отправка, уточнения, решение, оформление и выдача"},
+    {"name": "Уведомления", "description": "Лента уведомлений в кабинете"},
+    {
+        "name": "Банк: заявки",
+        "description": "Рабочее место менеджера и аналитика: очередь, карточка, решение, правила",
+    },
+    {"name": "Банк: аудит", "description": "Журнал аудита с цепочкой хешей — для аналитика"},
+    {"name": "Служебное", "description": "Проверки живости и готовности"},
+]
+
 app_configs: dict = {
-    "title": "Alfa Future — ИИ-кабинет предпринимателя",
+    "title": "Кредитный кабинет предпринимателя",
     "version": settings.APP_VERSION,
-    "description": "API монолита: гостевая сессия, компании и их показатели, каталог кредитов, подбор "
-    "и чат с ИИ-ассистентом. Регистрации нет — чат открывается токеном из POST /assistant/guest-session.",
+    "description": DESCRIPTION,
+    "openapi_tags": OPENAPI_TAGS,
 }
 if not settings.ENVIRONMENT.is_debug:
     app_configs["openapi_url"] = None  # прячем Swagger в production

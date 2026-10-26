@@ -212,6 +212,109 @@ def test_generic_need_credit_is_not_a_concrete_goal():
     assert result["goal"] is None and "goal" in result["missing_fields"]
 
 
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Здравствуйте, хочу приобрести квартиру.",
+        "Хочу купить квартиру",
+        "Планирую приобрести помещение",
+        "Нужно приобрести оборудование",
+        "Хотим приобрести земельный участок",
+        "Хочу купить жилой дом",
+        "Нужны средства на приобретение автомобиля",
+    ],
+)
+def test_explicit_acquisition_goal_is_not_asked_again(message):
+    result = ask("На что именно нужен кредит?", message)
+    assert result["goal"] and result["goal"] in message
+    assert "goal" not in result["missing_fields"]
+    assert result["missing_fields"][0] == "amount"
+    assert result["slots"] == {}
+    assert result["stage"] == "collecting"
+
+
+def test_acquisition_goal_is_understood_before_any_focused_question():
+    result = collect(
+        history(("user", "Здравствуйте, хочу приобрести квартиру.")), {}, {}
+    )
+    assert result["goal"] == "хочу приобрести квартиру"
+    assert "goal" not in result["missing_fields"]
+    assert result["slots"] == {}
+
+
+def test_acquisition_correction_replaces_previous_goal_without_changing_numbers():
+    result = collect(
+        history(("user", FULL), ("user", "Нет, хочу приобрести квартиру.")), {}, {}
+    )
+    assert result["goal"] == "хочу приобрести квартиру"
+    assert result["slots"]["amount"] == 1500000
+    assert result["slots"]["term_months"] == 12
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Не хочу приобрести квартиру",
+        "Я не хочу купить квартиру",
+        "Приобретать квартиру не планирую",
+        "Занимаемся покупкой квартир",
+        "Деятельность — приобретение и продажа недвижимости",
+        "Мы уже приобрели квартиру",
+    ],
+)
+def test_negated_or_existing_acquisition_is_not_a_requested_goal(message):
+    assert collect(history(("user", message)), {}, {})["goal"] is None
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Я не хочу купить квартиру",
+        "Не на покупку квартиры",
+        "Мы уже приобрели квартиру",
+        "У меня есть квартира",
+        "Квартира в собственности",
+    ],
+)
+def test_goal_question_does_not_turn_negated_acquisition_into_goal(message):
+    assert ask("На что нужен кредит?", message)["goal"] is None
+
+
+@pytest.mark.parametrize(
+    "question,answer,field,value",
+    [
+        (
+            "Понимаю вашу цель — покупка квартиры. Какая сумма нужна?",
+            "3000000",
+            "amount",
+            3000000,
+        ),
+        (
+            "Вы хотите приобрести квартиру. На какой срок нужен кредит?",
+            "24",
+            "term_months",
+            24,
+        ),
+        (
+            "Уточним параметры бизнеса. Какая выручка в месяц или за год? Укажите сумму и период.",
+            "2 млн в месяц",
+            "monthly_revenue",
+            2000000,
+        ),
+    ],
+)
+def test_contextual_acknowledgement_does_not_hide_short_answer_focus(
+    question, answer, field, value
+):
+    result = ask(question, answer)
+    assert result["slots"][field] == value
+
+
+def test_multiple_actual_questions_remain_ambiguous_for_bare_answer():
+    result = ask("Какая сумма нужна? На какой срок?", "12")
+    assert result["slots"] == {}
+
+
 def test_standalone_business_activity_does_not_replace_previous_goal():
     result = collect(
         history(
@@ -476,17 +579,3 @@ def test_full_interview_replays_history_until_all_required_data_is_collected():
         "business_age_months": 84,
         "collateral": "none",
     }
-
-
-@pytest.mark.parametrize(
-    "message",
-    [
-        # Exactly what the site's loan calculator sends (non-breaking spaces included)
-        "Рассчитал кредит: 1 500 000 ₽ на 24 месяца под 18,5%, платёж 74 870 ₽. Что скажешь?",
-        "Нужно 1,5 млн на 24 месяца, ежемесячный платеж около 75 тыс",
-    ],
-)
-def test_monthly_payment_is_not_the_loan_amount(message):
-    result = collect(history(("user", message)), {}, {})
-    assert result["slots"]["amount"] == 1_500_000
-    assert result["slots"]["term_months"] == 24

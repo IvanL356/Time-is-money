@@ -1,0 +1,17 @@
+meta {
+  name: Готовность
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/ready
+  body: none
+  auth: none
+}
+
+tests {
+  test("ответ 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

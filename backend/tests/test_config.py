@@ -9,12 +9,12 @@ URLS = {
 
 
 @pytest.mark.parametrize(
-    ("raw", "expected"), [("/api", "/api"), ("api", "/api"), ("/api/", "/api"), ("", "")]
+    ("raw", "expected"),
+    [("/api/v1", "/api/v1"), ("api/v1", "/api/v1"), ("/api/v1/", "/api/v1"), ("/api", "/api"), ("", "")],
 )
-def test_prefixes_are_normalized(raw: str, expected: str):
-    config = Config(API_PREFIX=raw, ASSISTANT_PREFIX=raw.replace("api", "assistant"), **URLS)
-    assert expected == config.API_PREFIX
-    assert expected.replace("api", "assistant") == config.ASSISTANT_PREFIX
+def test_api_prefix_is_normalized(raw: str, expected: str):
+    prefix = Config(API_PREFIX=raw, **URLS).API_PREFIX
+    assert prefix == expected
 
 
 def test_old_database_variable_names_still_work():

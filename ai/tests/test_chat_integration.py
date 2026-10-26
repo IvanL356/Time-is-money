@@ -125,7 +125,9 @@ def integration(monkeypatch, tmp_path):
     monkeypatch.setattr(api, "retrieve_catalog", catalog)
     monkeypatch.setattr(chat, "consult", consult)
     app = api.create_app(
-        backend="transformer", exchange_path=tmp_path / "exchange.sqlite3"
+        chat_mode="intake",
+        backend="transformer",
+        exchange_path=tmp_path / "exchange.sqlite3",
     )
     return TestClient(app), calls
 
@@ -140,7 +142,6 @@ def test_current_backend_envelope_preserves_followup_and_trusted_company(integra
         "amount": 1_500_000,
         "term_months": 12,
         "purpose": "working_capital",
-        "has_collateral": None,
     }
     business = body["payload"]["business"]
     assert business["industry"] == "Торговля"
@@ -165,7 +166,9 @@ def test_request_id_replay_is_durable_and_does_not_call_gemini_twice(
     # A new app instance opens the same durable exchange store.
     restarted = TestClient(
         api.create_app(
-            backend="transformer", exchange_path=tmp_path / "exchange.sqlite3"
+            chat_mode="intake",
+            backend="transformer",
+            exchange_path=tmp_path / "exchange.sqlite3",
         )
     )
     assert restarted.post("/chat", json=repeated).json() == first
@@ -355,7 +358,6 @@ def test_collecting_reply_never_loads_local_model_or_reads_catalog(
         "amount": 1500000,
         "term_months": 12,
         "purpose": None,
-        "has_collateral": None,
     }
     assert result["business"]["business_age_months"] is None
     assert not calls["load"] and not calls["classify"]

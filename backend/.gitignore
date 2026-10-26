@@ -1,15 +1,51 @@
+# Python
 __pycache__/
 *.py[cod]
+*.egg-info/
+build/
+dist/
 .venv/
 venv/
+
+# Секреты и локальные настройки: в репозитории только .env.example
 .env
+.env.*
+!.env.example
+
+# Базы, дампы и тома (данные — синтетические, но в git не храним)
+data/
 *.db
 *.db-journal
-data/
+*.sqlite
+*.sqlite3
+*.dump
+*.backup
+*.sql.gz
+pgdata/
+docker-volumes/
+
+# Обмен с ИИ-моделью и веса моделей (большие артефакты)
+ml_exchange/
+models/
+*.gguf
+*.safetensors
+*.onnx
+
+# Кэши инструментов и отчёты
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
 .coverage
+.coverage.*
+coverage.xml
 htmlcov/
-.idea/workspace.xml
-.idea/shelf/
-ml_exchange/
+*.log
+
+# Фронтенд, если окажется рядом
+node_modules/
+
+# IDE и ОС: инструменты разработки не входят в сдаваемую версию
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -27,3 +27,16 @@ dist-ssr
 .env
 .env.*
 !.env.example
+node_modules
+dist
+coverage
+.env
+.env.*
+!.env.example
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/

@@ -1,23 +1,142 @@
-# Монолит MVP в одном контейнере (SQLite в томе app-data):
-#   docker compose up --build            → http://127.0.0.1:8000/docs
-# С PostgreSQL в соседнем контейнере (ближе к общему стенду):
-#   docker compose -f docker-compose.yml -f docker-compose.postgres.yml up --build
+# Весь стенд одной командой — API, воркер конвейера, PostgreSQL и моки внешних источников
+# (ИИ-модель — отдельно, профиль ai: docker compose --profile ai up):
+#   docker compose up --build        → http://127.0.0.1:8000/docs (API), http://127.0.0.1:8090/docs (моки)
+# Начать с чистых баз: docker compose down -v && docker compose up --build
+#
+# Переменные ниже можно переопределить в окружении или в .env рядом с этим файлом;
+# значения по умолчанию — только для локального стенда с синтетическими данными.
+name: alfa-credit
+
+# Один образ на API, воркер и моки: разные команды запуска
+x-backend-image: &backend-image
+  build: .
+  image: alfa-credit-backend:local
+
+# Параметры синтетического мира — одинаковые у API и моков (docs/TEST_DATA.md)
+x-synthetic: &synthetic
+  SYNTHETIC_SEED: ${SYNTHETIC_SEED:-20261020}
+  SYNTHETIC_CLIENTS: ${SYNTHETIC_CLIENTS:-20}
+  SYNTHETIC_PROSPECTS: ${SYNTHETIC_PROSPECTS:-10}
+
+# Окружение приложения — одинаковое у API и воркера: одни базы, одни источники
+x-backend-env: &backend-env
+  ENVIRONMENT: local # Swagger (/docs) включён; на сервере — staging/production
+  CORE_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-alfa}:${POSTGRES_PASSWORD:-alfa-local-only}@db:5432/alfa_core
+  CATALOG_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-alfa}:${POSTGRES_PASSWORD:-alfa-local-only}@db:5432/alfa_catalog
+  JWT_SECRET: ${JWT_SECRET:-local-compose-secret-change-me-for-any-shared-stand}
+  # ИИ по умолчанию выключен: встроенный ассистент, правила и шаблонный пересказ решения.
+  # С моделью: ASSISTANT_BACKEND=ml EXPLAINER_BACKEND=ml docker compose --profile ai up
+  ASSISTANT_BACKEND: ${ASSISTANT_BACKEND:-stub}
+  SCORER_BACKEND: ${SCORER_BACKEND:-rule_based}
+  EXPLAINER_BACKEND: ${EXPLAINER_BACKEND:-template}
+  EXTERNAL_SOURCES_URL: http://mocks:8090 # ЕГРЮЛ/ЕГРИП, ФНС и БКИ — сервис mocks
+
 services:
-  app:
-    build: .
-    ports:
-      - "8000:8000"
+  db:
+    image: postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
     environment:
-      SEED_DEMO: "true" # локальный стенд — с демо-компаниями cafe/build/shop и каталогом
-      # Только бэкенд, без ИИ — встроенная заглушка. Вся связка с ИИ и сайтом — docker-compose.yml
-      # в корне рабочей папки (рядом с ai/ и frontend/)
-      ASSISTANT_BACKEND: ${ASSISTANT_BACKEND:-stub}
-      SCORER_BACKEND: ${SCORER_BACKEND:-rule_based}
+      POSTGRES_USER: ${POSTGRES_USER:-alfa}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-alfa-local-only}
+      POSTGRES_DB: alfa_core # вторую базу (alfa_catalog) создаёт скрипт из docker/postgres-init
     volumes:
-      - app-data:/app/data
-      - ./ml_exchange:/app/ml_exchange # папка обмена с ИИ-моделью (ML_TRANSPORT=file)
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    # Порт наружу не публикуем: на машине проверяющего 5432 может быть занят.
+    # Подключиться к базе: docker compose exec db psql -U alfa -d alfa_core
+    # Или раскомментировать (например, для локального uvicorn против этой базы):
+    # ports:
+    #   - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d alfa_core"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Моки ЕГРЮЛ/ЕГРИП, ФНС «Прозрачный бизнес» и БКИ (docs/MOCKS.md). API от них не зависит при
+  # старте: если моки недоступны, заявки ждут повтора, а не теряются
+  mocks:
+    <<: *backend-image
+    command: ["uvicorn", "mocks.main:app", "--host", "0.0.0.0", "--port", "8090"]
+    ports:
+      - "${MOCKS_PORT:-8090}:8090"
+    environment:
+      <<: *synthetic
+      MOCK_LATENCY_MS: ${MOCK_LATENCY_MS:-150}
+      MOCK_JITTER_MS: ${MOCK_JITTER_MS:-100}
+      MOCK_ERROR_RATE: ${MOCK_ERROR_RATE:-0}
+      MOCK_TIMEOUT_RATE: ${MOCK_TIMEOUT_RATE:-0}
+      MOCK_TIMEOUT_DELAY_MS: ${MOCK_TIMEOUT_DELAY_MS:-10000}
+      MOCK_CONTROL_TOKEN: ${MOCK_CONTROL_TOKEN:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    <<: *backend-image
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      <<: [*synthetic, *backend-env]
+      SEED_DEMO: "true" # локальный стенд — демо-данные, синтетический мир и тестовые учётные записи
+    stop_grace_period: 30s # uvicorn доделывает начатые запросы (до 20 с), потом останавливается
+    volumes:
+      # Папка обмена с ИИ-моделью (ML_TRANSPORT=file): по умолчанию — том Docker, общий с сервисом ml
+      # (запись разрешена пользователю приложения на любой ОС). Модель на этой машине вне Docker —
+      # ML_EXCHANGE_MOUNT=./ml_exchange: папка рядом с этим файлом (на Linux — с правом записи для всех)
+      - ${ML_EXCHANGE_MOUNT:-ml-exchange}:/app/ml_exchange
       # Собранный фронтенд с корня сайта — раскомментировать и указать его папку dist:
       # - ../frontend/dist:/app/frontend:ro
 
+  # Воркер конвейера: повторяет запросы к источникам, которые не ответили, и упавшие шаги.
+  # Обычные шаги API выполняет сразу после действия клиента (PIPELINE_INLINE). Таблицы готовит
+  # api при старте — поэтому воркер ждёт, пока api станет healthy
+  worker:
+    <<: *backend-image
+    command: ["python", "-m", "app.cli.worker"]
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      <<: [*synthetic, *backend-env]
+      WORKER_POLL_SECONDS: ${WORKER_POLL_SECONDS:-2}
+    stop_grace_period: 30s # начатая задача доделывается, новые не берутся
+    healthcheck:
+      # У воркера нет HTTP: живость — по пульсу, который он обновляет на каждом проходе очереди
+      test: ["CMD", "python", "-m", "app.cli.worker", "--check"]
+      interval: 10s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+    restart: unless-stopped
+
+  # ИИ-модель (необязательно, профиль ai): docker compose --profile ai up. По умолчанию — эталонная
+  # заглушка ML-команды tools/ml_file_worker_example.py: файловый обмен с api через том ml-exchange, без
+  # GPU и без весов. С OLLAMA_URL (например, http://host.docker.internal:11434) пересказ решения
+  # пишет локальная модель с открытыми весами. Обычный docker compose up этот сервис не поднимает
+  ml:
+    <<: *backend-image
+    profiles: ["ai"]
+    command: ["python", "tools/ml_file_worker_example.py", "--exchange-dir", "/app/ml_exchange"]
+    volumes:
+      - ./tools:/app/tools:ro # tools не входит в образ — подключаем папку
+      - ${ML_EXCHANGE_MOUNT:-ml-exchange}:/app/ml_exchange
+    environment:
+      OLLAMA_URL: ${OLLAMA_URL:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b-instruct}
+    healthcheck:
+      # Живость — по пульсу, который воркер модели обновляет на каждом проходе папки обмена
+      test: ["CMD", "python", "tools/ml_file_worker_example.py", "--check"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    restart: unless-stopped
+
 volumes:
-  app-data:
+  pgdata:
+  ml-exchange: # обмен с ИИ-моделью (см. сервис api)

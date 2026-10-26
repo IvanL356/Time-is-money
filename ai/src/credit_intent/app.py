@@ -63,17 +63,19 @@ HTML_PAGE = """<!DOCTYPE html>
 </head>
 <body>
   <h1>Подбор кредита для бизнеса</h1>
-  <p class="hint">Расскажите, зачем нужны деньги. Помощник уточнит детали и затем подберёт варианты. Решение о выдаче принимает банк.</p>
+  <p class="hint">Виктор сравнит готовые расчёты по стратегиям. Для персональных условий откройте чат компании в кабинете. Решение о выдаче принимает банк.</p>
   <div id="dialogue" aria-live="polite"></div>
-  <textarea id="text" placeholder="Нужен кредит на закупку товара" disabled></textarea>
+  <textarea id="text" placeholder="Помоги выбрать кредитную стратегию" disabled></textarea>
   <div><button id="go" disabled>Отправить</button> <button id="reset">Новый диалог</button></div>
   <p id="status" role="status"></p>
+  <p id="source" class="hint"></p>
   <details><summary>Последний ответ API</summary><pre id="out">{}</pre></details>
   <script>
     const input = document.getElementById("text");
     const go = document.getElementById("go");
     const reset = document.getElementById("reset");
     const status = document.getElementById("status");
+    const source = document.getElementById("source");
     const out = document.getElementById("out");
     const dialogue = document.getElementById("dialogue");
     let messages = [];
@@ -97,6 +99,16 @@ HTML_PAGE = """<!DOCTYPE html>
       out.textContent = JSON.stringify(data, null, 2);
       if (!response.ok || data.status !== "ok" || !data.payload?.content?.trim()) {
         throw new Error(data.detail || data.error || "Сервис временно недоступен");
+      }
+      const provider = data.payload.question_backend;
+      if (provider?.startsWith("qwen")) {
+        source.textContent = "Реплика: локальная " + provider + " (CPU)";
+      } else if (data.payload.question_error) {
+        source.textContent = "Резервный вопрос: ответ модели не прошёл проверку или модель недоступна";
+      } else {
+        source.textContent = data.payload.stage === "ready"
+          ? (data.payload.strategies ? "Сравнение расчётов backend" : "Локальный классификатор и каталог продуктов")
+          : "Проверенный вводный запрос";
       }
       return data.payload;
     }
@@ -138,6 +150,7 @@ HTML_PAGE = """<!DOCTYPE html>
       dialogue.replaceChildren();
       input.value = "";
       out.textContent = "{}";
+      source.textContent = "";
       openDialogue();
     };
     go.onclick = async () => {
@@ -274,7 +287,11 @@ def create_app(
     *,
     backend: str | None = None,
     exchange_path: Path | None = None,
+    chat_mode: str | None = None,
 ) -> FastAPI:
+    chat_mode = chat_mode or os.getenv("CREDIT_CHAT_MODE", "strategies")
+    if chat_mode not in {"strategies", "intake"}:
+        raise ValueError("chat_mode must be strategies or intake")
     backend = backend or os.environ.get("CREDIT_INTENT_BACKEND", "linearsvc")
     if backend not in {"linearsvc", "transformer"}:
         raise ValueError("backend must be linearsvc or transformer")
@@ -335,6 +352,10 @@ def create_app(
 
     def handle_chat(payload: dict, *, opening: bool = False) -> dict:
         # ExchangeStore invokes this only for a new request, after its replay check.
+        if chat_mode == "strategies":
+            from .strategy_chat import reply, start
+
+            return start(payload) if opening else reply(payload)
         hydrated, profile = hydrate_profile(payload)
         response = (
             start_chat(hydrated)
@@ -367,9 +388,18 @@ def create_app(
             "labels": list(INTENT_LABELS),
             "classifier_loaded": classifier_loaded,
             "dialogue_backend": dialogue_backend(),
-            "external_model_required": dialogue_backend() == "remote",
+            "chat_mode": chat_mode,
+            "assistant_name": "Виктор" if chat_mode == "strategies" else None,
+            "strategy_products": ["express-loan", "working-capital", "investment"],
+            "external_model_required": chat_mode == "intake"
+            and dialogue_backend() == "remote",
             "inference_device": os.getenv("CREDIT_INTENT_DEVICE", "auto"),
             "inference_threads": int(os.getenv("CREDIT_INTENT_THREADS", "2")),
+            "question_model": (
+                os.getenv("CREDIT_LOCAL_LLM_MODEL", "qwen2.5-0.5b-instruct") + "-q4_k_m"
+                if os.getenv("CREDIT_LOCAL_LLM_ENABLED") == "1"
+                else None
+            ),
             "tasks": ["chat"],
             "service_key_required": bool(os.getenv("CREDIT_AI_API_KEY")),
         }

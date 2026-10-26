@@ -1,0 +1,25 @@
+meta {
+  name: Калькулятор
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/calculator
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "amount": 3000000,
+    "term_months": 24,
+    "product_slug": "working-capital"
+  }
+}
+
+tests {
+  test("ответ 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Журнал по заявке S1
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/bank/audit?entity_id={{applicationS1}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{analystToken}}
+}
+
+tests {
+  test("ответ 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

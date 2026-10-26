@@ -1,0 +1,29 @@
+meta {
+  name: Подбор кредита
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/companies/{{companyS1}}/recommendations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{ownerToken}}
+}
+
+body:json {
+  {
+    "amount": 5000000,
+    "term_months": 24,
+    "purpose": "working_capital"
+  }
+}
+
+tests {
+  test("ответ 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

@@ -8,7 +8,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 from uuid import uuid4
 
 
-def verify(base: str) -> dict:
+def verify(base: str, *, require_qwen: bool = False) -> dict:
     http = build_opener(ProxyHandler({}))
     timings = {}
 
@@ -42,6 +42,8 @@ def verify(base: str) -> dict:
         initial["backend"] == "transformer" and initial["dialogue_backend"] == "local"
     ), initial
     assert initial["classifier_loaded"] is False, "Run against a fresh AI process"
+    if require_qwen:
+        assert initial.get("question_model") == "qwen2.5-1.5b-instruct-q4_k_m", initial
     intro = read("/chat/start", envelope({"context": {}}))
     assert intro["status"] == "ok" and intro["payload"]["content"].strip(), intro
     history = [
@@ -52,6 +54,9 @@ def verify(base: str) -> dict:
     assert partial["status"] == "ok" and partial["payload"]["stage"] == "collecting", (
         partial
     )
+    if initial.get("question_model"):
+        assert partial["payload"]["question_backend"] == "qwen2.5-1.5b-local", partial
+    question_seconds = timings["/chat"]
     assert read("/health")["classifier_loaded"] is False
     history.extend(
         [
@@ -83,6 +88,9 @@ def verify(base: str) -> dict:
         "fresh_classifier": initial["classifier_loaded"],
         "partial_classifier": False,
         "ready_classifier": True,
+        "question_backend": partial["payload"].get("question_backend"),
+        "question_content": partial["payload"]["content"],
+        "question_seconds": question_seconds,
         "cold_complete_seconds": cold_seconds,
         "replay_seconds": timings["/chat"],
         "reply": reply,
@@ -92,6 +100,12 @@ def verify(base: str) -> dict:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://127.0.0.1:18089")
+    parser.add_argument("--require-qwen", action="store_true")
+    args = parser.parse_args()
     print(
-        json.dumps(verify(parser.parse_args().base_url), ensure_ascii=False, indent=2)
+        json.dumps(
+            verify(args.base_url, require_qwen=args.require_qwen),
+            ensure_ascii=False,
+            indent=2,
+        )
     )

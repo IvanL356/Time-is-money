@@ -10,6 +10,7 @@ from app.core.schemas import CustomModel
 class MLTask(StrEnum):
     CHAT = "chat"  # ответ ассистента в диалоге
     SCORE = "score"  # оценка вероятности одобрения по продуктам
+    EXPLAIN = "explain"  # пересказ решения банка простым языком
 
 
 class MLRequest(CustomModel):

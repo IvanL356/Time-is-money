@@ -22,6 +22,12 @@ class MLConfig(BaseSettings):
 
     # http: POST {ML_HTTP_URL}/{task}
     ML_HTTP_URL: str | None = None
+    # Ключ сервиса модели (у «Виктора» — CREDIT_AI_API_KEY): уходит в Authorization: Bearer.
+    # Пусто — без заголовка. Только на сервере, в браузер не передаётся
+    ML_API_KEY: str = ""
+
+    # need_data: сколько раз модель может попросить у бэкенда данные в одном запросе
+    ML_MAX_DATA_ROUNDS: int = 2
 
 
 ml_settings = MLConfig()

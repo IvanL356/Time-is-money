@@ -1,0 +1,21 @@
+meta {
+  name: Уведомления
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/v1/notifications
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{ownerToken}}
+}
+
+tests {
+  test("ответ 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

@@ -20,3 +20,15 @@ class CreditPurpose(StrEnum):
     TENDER = "tender"  # исполнение госконтракта
     REFINANCING = "refinancing"
     OTHER = "other"
+
+
+PURPOSE_TITLES = {
+    CreditPurpose.CASH_GAP: "кассовый разрыв",
+    CreditPurpose.WORKING_CAPITAL: "пополнение оборотных средств",
+    CreditPurpose.EQUIPMENT: "оборудование или транспорт",
+    CreditPurpose.REAL_ESTATE: "коммерческая недвижимость",
+    CreditPurpose.EXPANSION: "развитие бизнеса, новая точка",
+    CreditPurpose.TENDER: "исполнение госконтракта",
+    CreditPurpose.REFINANCING: "рефинансирование долга",
+    CreditPurpose.OTHER: "другая цель",
+}

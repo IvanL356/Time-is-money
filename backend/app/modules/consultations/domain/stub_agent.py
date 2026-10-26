@@ -1,6 +1,5 @@
-"""Встроенный ассистент без ИИ-модели: вытаскивает из диалога сумму, срок, цель и залог, а на выбор
-стратегии отвечает готовым советом по показателям компании. Работает, пока модель не подключена
-(ASSISTANT_BACKEND=stub) — например, в тестах и при разработке фронтенда без модели."""
+"""Встроенный ассистент без LLM: вытаскивает из диалога сумму, срок и цель, а на выбор стратегии
+отвечает готовым советом по показателям компании. Работает, пока ИИ-модель не подключена."""
 
 import re
 
@@ -10,7 +9,6 @@ from app.modules.consultations.domain.constants import (
     PURPOSE_KEYWORDS,
     STRATEGY_ADVICE,
     STRATEGY_MESSAGE,
-    DialogueStage,
     MessageRole,
 )
 from app.modules.consultations.domain.values import (
@@ -23,11 +21,6 @@ from app.modules.consultations.domain.values import (
 AMOUNT_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(млн|миллион\w*|тыс\w*|т\.р|₽|руб\w*)", re.IGNORECASE)
 TERM_RE = re.compile(r"(\d+)\s*(мес\w*|год\w*|лет)", re.IGNORECASE)
 MULTIPLIERS = {"млн": 1_000_000, "мил": 1_000_000, "тыс": 1_000, "т.р": 1_000}
-NO_COLLATERAL_RE = re.compile(r"без залога|залога нет|нет залога", re.IGNORECASE)
-COLLATERAL_RE = re.compile(r"есть залог|залог есть|под залог|в залог", re.IGNORECASE)
-
-# Что спросить, если в диалоге этого ещё нет — коды полей как у ИИ-модели
-QUESTIONS = {"amount": "какая сумма нужна", "goal": "на какие цели", "term_months": "на какой срок"}
 
 
 def extract_loan_params(text: str, params: ExtractedLoanParams) -> ExtractedLoanParams:
@@ -44,10 +37,6 @@ def extract_loan_params(text: str, params: ExtractedLoanParams) -> ExtractedLoan
         if any(keyword in text for keyword in keywords):
             update["purpose"] = purpose
             break
-    if NO_COLLATERAL_RE.search(text):
-        update["has_collateral"] = False
-    elif COLLATERAL_RE.search(text):
-        update["has_collateral"] = True
 
     return params.model_copy(update=update)
 
@@ -76,7 +65,7 @@ def strategy_advice(company: AgentCompanyContext, strategy: Strategy) -> str:
 class StubAgent:
     name = "stub_v0"
 
-    async def reply(self, request: AgentRequest) -> AgentReply:
+    async def reply(self, request: AgentRequest, data=None) -> AgentReply:
         params = ExtractedLoanParams()
         for message in request.messages:
             if message.role == MessageRole.USER:
@@ -90,35 +79,25 @@ class StubAgent:
             and request.messages
             and request.messages[-1].content == strategy_message(context.strategy)
         ):
-            return AgentReply(
-                content=strategy_advice(context.company, context.strategy),
-                extracted=params,
-                stage=DialogueStage.STRATEGY,
-            )
+            return AgentReply(content=strategy_advice(context.company, context.strategy), extracted=params)
 
-        missing = [
-            field
-            for field, value in (
-                ("amount", params.amount),
-                ("goal", params.purpose),
-                ("term_months", params.term_months),
-            )
-            if value is None
-        ]
+        missing = []
+        if params.amount is None:
+            missing.append("какая сумма нужна")
+        if params.purpose is None:
+            missing.append("на какие цели")
+        if params.term_months is None:
+            missing.append("на какой срок")
+
         if missing:
             content = (
-                "Помогу подобрать кредит. Уточните, пожалуйста: "
-                + ", ".join(QUESTIONS[f] for f in missing)
-                + "."
+                f"{context.user_name}, помогу подобрать кредит. Уточните, пожалуйста: {', '.join(missing)}."
             )
-            return AgentReply(
-                content=content, extracted=params, stage=DialogueStage.COLLECTING, missing_fields=missing
-            )
-        if context.company is None:
+        elif context.company is None:
             content = (
-                "Подобрал варианты по каталогу. Сведения о бизнесе не указаны, поэтому требования "
-                "к выручке и стажу не проверены."
+                "Чтобы подобрать кредит, начните консультацию с выбранной компанией — "
+                "мне нужны её выручка и прибыль по месяцам."
             )
         else:
             content = f"Подобрал варианты для компании {context.company.name}:"
-        return AgentReply(content=content, extracted=params, stage=DialogueStage.READY)
+        return AgentReply(content=content, extracted=params)

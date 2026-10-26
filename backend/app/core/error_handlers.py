@@ -12,7 +12,7 @@ async def app_error_handler(_: Request, exc: AppError) -> JSONResponse:
     headers = {"WWW-Authenticate": "Bearer"} if isinstance(exc, NotAuthenticated) else None
     return JSONResponse(
         status_code=int(exc.status_code),
-        content={"code": exc.code, "detail": exc.detail},
+        content={"code": exc.code, "detail": exc.detail, **getattr(exc, "extra", {})},
         headers=headers,
     )
 

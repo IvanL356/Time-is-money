@@ -1,0 +1,24 @@
+meta {
+  name: Кто я
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{ownerToken}}
+}
+
+tests {
+  test("ответ 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("роль клиента", function () {
+    expect(res.body.role).to.equal("client");
+  });
+}

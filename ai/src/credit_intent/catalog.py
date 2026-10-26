@@ -70,24 +70,13 @@ def _number(slots: dict, name: str) -> int | None:
     return int(value)
 
 
-LOAN_PURPOSES = {
-    "cash_gap", "working_capital", "equipment", "real_estate",
-    "expansion", "tender", "refinancing", "other",
-}
-
-
-def _matches(product: CatalogProduct, intent: str, slots: dict, purpose: str | None) -> bool:
+def _matches(product: CatalogProduct, intent: str, slots: dict) -> bool:
     purposes = {
         "working_capital": {"working_capital"},
         "refinance": {"refinancing"},
         "investment": {"equipment", "real_estate", "expansion"},
     }
-    if purpose is not None:
-        # The backend builds its offer cards by this exact purpose; mirror it so the
-        # explanation never names a product that the cards then omit.
-        if purpose not in product.purposes:
-            return False
-    elif intent == "overdraft":
+    if intent == "overdraft":
         if product.product_type != "overdraft":
             return False
     elif not purposes[intent].intersection(product.purposes):
@@ -120,13 +109,10 @@ def retrieve_catalog(
     slots: dict | None = None,
     *,
     needs_clarification: bool = False,
-    purpose: str | None = None,
 ) -> dict:
     """Return database products or an explicit status, without altering the DB.
 
-    ``purpose`` is the refined loan purpose (``cash_gap``, ``equipment``...). When it
-    is known, products are matched by it exactly, as the backend's recommendation does.
-    CREDIT_CATALOG_URL is the backend base URL, e.g. http://127.0.0.1:8000/api.
+    CREDIT_CATALOG_URL is the backend base URL, e.g. http://127.0.0.1:8000.
     CREDIT_CATALOG_TOKEN optionally authenticates this read. No URL, credentials,
     upstream response body or exception text is included in error responses.
     """
@@ -139,13 +125,9 @@ def retrieve_catalog(
         "working_capital", "investment", "overdraft", "refinance",
     }:
         return {**result, "status": "needs_clarification"}
-    if purpose is not None and purpose not in LOAN_PURPOSES:
-        return {**result, "status": "needs_clarification"}
     slots = slots or {}
     params: dict[str, str | int] = {}
-    if purpose is not None:
-        params["purpose"] = purpose
-    elif intent == "overdraft":
+    if intent == "overdraft":
         params["product_type"] = "overdraft"
     elif intent in {"working_capital", "refinance"}:
         params["purpose"] = "refinancing" if intent == "refinance" else intent
@@ -178,7 +160,5 @@ def retrieve_catalog(
         products = [CatalogProduct.model_validate(record) for record in records]
     except (OSError, HTTPError, URLError, ValueError, ValidationError):
         return {**result, "status": "unavailable"}
-    matched = [
-        p.model_dump(mode="json") for p in products if _matches(p, intent, slots, purpose)
-    ]
+    matched = [p.model_dump(mode="json") for p in products if _matches(p, intent, slots)]
     return {**result, "status": "ok" if matched else "no_matches", "products": matched}

@@ -1,58 +1,82 @@
-"""Встроенная оценка шансов одобрения — простые правила, работают без ИИ-модели."""
+"""Шансы одобрения до подачи заявки — по тем же правилам, что и решение по заявке.
 
-from app.modules.companies.domain.constants import Strategy
-from app.modules.recommendations.domain.values import ProductScore, ScoringRequest
+Предварительная оценка риска — балльная модель скоринга на данных профиля: стаж, динамика
+выручки, рентабельность, долговая нагрузка. Бюро кредитных историй и ФНС банк запросит после
+отправки, поэтому оценка неполная, а факторы без данных в объяснение не попадают. Класс риска
+даёт базовый шанс (approval_chance в кредитной политике), лимиты политики — по силам ли сумма.
+"""
+
+from app.modules.decisions.domain.policy import Policy, affordability
+from app.modules.recommendations.domain.finance import format_rub
+from app.modules.recommendations.domain.values import CompanyFeatures, ProductScore, ScoringRequest
+from app.modules.scoring.domain.facts import ScoringFacts, factor_values
+from app.modules.scoring.domain.model import FactorScore, Ruleset, ScoreCard, evaluate
+
+COLLATERAL_BONUS = 0.05  # залог снижает риск банка
+OVER_LIMIT_FACTOR = 0.6  # сумма выше лимита: скорее всего, банк предложит меньше или дольше
+
+
+def profile_facts(company: CompanyFeatures) -> ScoringFacts:
+    return ScoringFacts(
+        business_age_months=company.business_age_months,
+        monthly_revenues=tuple(month.revenue for month in company.finances),
+        monthly_profits=tuple(month.profit for month in company.finances),
+        annual_revenue=company.annual_revenue,
+        declared_debt=company.existing_debt,
+        declared_monthly_payment=company.monthly_debt_payment,
+    )
+
+
+def _text(factor: FactorScore) -> str:
+    return f"{factor.explanation} ({factor.value_text})"
+
+
+def _explain(card: ScoreCard) -> tuple[list[str], list[str]]:
+    known = [factor for factor in card.factors if factor.value is not None]
+    reasons = [_text(f) for f in sorted(known, key=lambda f: -f.points) if f.points > 0][:3]
+    warnings = [_text(f) for f in sorted(known, key=lambda f: f.points) if f.points < 0][:3]
+    return reasons, warnings
 
 
 class RuleBasedScorer:
-    name = "rule_based_v0"
+    name = "rule_based_v1"
+
+    def __init__(self, ruleset: Ruleset, policy: Policy) -> None:
+        self.ruleset, self.policy = ruleset, policy
 
     async def score(self, request: ScoringRequest) -> list[ProductScore]:
         company, loan = request.company, request.loan
-        # Факторы компании и суммы одинаковы для всех продуктов — считаем один раз
-        probability = 0.55
-        reasons: list[str] = []
-        warnings: list[str] = []
-
-        if profits := [month.profit for month in company.finances]:
-            if sum(profits) > 0:
-                probability += 0.08
-                reasons.append("Бизнес прибыльный")
-            else:
-                probability -= 0.15
-                warnings.append("За последние месяцы у бизнеса убыток")
-
-        if company.recommended_strategy == Strategy.GROWTH:
-            probability += 0.07
-            reasons.append("Прибыль стабильно растёт месяц к месяцу")
-        elif company.recommended_strategy == Strategy.PROFITABILITY:
-            probability -= 0.10
-            warnings.append("Прибыль снижается месяц к месяцу")
-
-        if company.annual_revenue:
-            load = loan.amount / company.annual_revenue
-            if load <= 0.1:
-                probability += 0.15
-                reasons.append("Сумма небольшая относительно выручки")
-            elif load <= 0.3:
-                probability += 0.05
-            elif load > 0.5:
-                probability -= 0.20
-                warnings.append("Сумма больше половины годовой выручки — высокая долговая нагрузка")
-        else:
-            # Выручка неизвестна или нулевая: долговую нагрузку не оценить — шансы ниже
-            probability -= 0.05
-
-        if company.business_age_months is not None and company.business_age_months >= 36:
-            probability += 0.04
-            reasons.append("Бизнес работает больше трёх лет")
-
+        facts = profile_facts(company)
+        # Оценка компании одна для всех продуктов
+        card = evaluate(self.ruleset, factor_values(facts), is_partial=True)
+        reasons, warnings = _explain(card)
+        chance = self.policy.approval_chance[card.grade]
         if loan.has_collateral:
-            probability += 0.08
+            chance += COLLATERAL_BONUS
 
         scores = []
         for product in request.products:
-            product_reasons = list(reasons)
+            product_reasons, product_warnings, probability = list(reasons), list(warnings), chance
+            limits = affordability(
+                self.policy,
+                card.grade,
+                product.rate_from,
+                product.rate_to,
+                annual_revenue=facts.annual_revenue,
+                monthly_revenue=facts.monthly_revenue,
+                existing_payment=facts.monthly_debt_payment or 0,
+                term=loan.term_months,
+            )
+            if loan.amount > limits.amount:
+                probability *= OVER_LIMIT_FACTOR
+                limit = limits.amount // self.policy.amount_step * self.policy.amount_step
+                product_warnings.insert(
+                    0,
+                    f"Сумма выше, чем бизнес может обслуживать: банк, скорее всего, предложит до "
+                    f"{format_rub(limit)} или срок дольше"
+                    if limit > 0
+                    else "Платёж по такому кредиту бизнесу сейчас не по силам",
+                )
             if loan.has_collateral and product.requires_collateral:
                 product_reasons.append("Есть залог, который требует продукт")
             scores.append(
@@ -60,7 +84,7 @@ class RuleBasedScorer:
                     product_id=product.product_id,
                     approval_probability=round(min(max(probability, 0.05), 0.95), 2),
                     reasons=product_reasons,
-                    warnings=list(warnings),
+                    warnings=product_warnings,
                 )
             )
         return scores

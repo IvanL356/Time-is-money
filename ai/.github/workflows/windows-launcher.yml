@@ -1,0 +1,37 @@
+name: Windows launcher
+on:
+  workflow_dispatch:
+  push:
+    branches: [ai]
+  pull_request:
+    branches: [ai, main]
+jobs:
+  windows-host:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.13', '3.14']
+    env:
+      PYTHONUTF8: '0'
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '${{ matrix.python }}'
+      - name: Native Windows paths and forced CP1251 regression
+        run: python -m unittest discover -s tests/windows_host -v
+      - name: Compile portable host tools
+        run: python -m py_compile scripts/local-stack.py scripts/windows-stack.py scripts/install-local-dialogue.py
+  linux-amd64-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Linux image used by Docker Desktop on x64 Windows
+        run: docker build -t alfa-credit-ai:ci .
+      - name: Check CPU dependencies and offline model artifacts
+        run: >-
+          docker run --rm --entrypoint python alfa-credit-ai:ci
+          -c "import torch; assert torch.version.cuda is None;
+          from credit_intent.app import app; assert app;
+          import subprocess; subprocess.run(['python', 'deployment/verify_artifacts.py'], check=True)"

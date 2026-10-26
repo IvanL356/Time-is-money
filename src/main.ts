@@ -1,7 +1,7 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { createHead } from '@unhead/vue/client'
-import { router  } from '@/app/router'
+import { router } from '@/app/router'
 import App from '@/app/App.vue'
 import { PressEffectPlugin } from '@/directives/pressEffect'
 import { useThemeStore } from '@/stores/theme'
@@ -18,4 +18,6 @@ app.use(router)
 
 useThemeStore()
 
-app.mount('#app')
+router.isReady().then(() => {
+    app.mount('#app')
+})
